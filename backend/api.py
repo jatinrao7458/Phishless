@@ -1,0 +1,136 @@
+"""
+ScamShield HTTP API (FastAPI)
+Exposes the three-tier scam-detection pipeline over HTTP for the Android app
+and web dashboard. Keeps main.py (the terminal tool) separate.
+"""
+
+from __future__ import annotations
+import logging
+import os
+import time
+from pathlib import Path
+from typing import Optional
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+# Load API keys from backend/.env only (never hardcode secrets)
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+from pipeline.combiner import analyze_message  # noqa: E402
+
+logger = logging.getLogger("scamshield.api")
+
+MAX_MESSAGE_LENGTH = 5000
+
+app = FastAPI(
+    title="ScamShield API",
+    description="Analyzes SMS/WhatsApp messages for scams without blocking.",
+    version="1.0.0",
+)
+
+# CORS: open ("*") during local development; tighten via ALLOWED_ORIGINS in .env later
+_raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
+_allowed_origins = [o.strip() for o in _raw_origins.split(",") if o.strip()] or ["*"]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+
+class AnalyzeRequest(BaseModel):
+    message: str = Field(..., description="SMS or WhatsApp message text to analyze")
+    sender: Optional[str] = Field(
+        default=None,
+        max_length=120,
+        description="Optional sender phone number or name (may be empty)",
+    )
+
+
+def _api_fallback(elapsed_ms: float) -> dict:
+    """Safe fallback response if an unexpected pipeline error occurs."""
+    return {
+        "verdict": "suspicious",
+        "confidence": 50,
+        "scam_type": "unknown",
+        "red_flags": ["Could not fully analyze this message"],
+        "explanation_en": "We could not fully check this message. Please be careful.",
+        "explanation_hi": "हम इस संदेश की पूरी जाँच नहीं कर पाए। कृपया सावधान रहें।",
+        "advice": "Do not click any links or share any personal information.",
+        "tier1_score": 0,
+        "tier2_score": 0,
+        "safe_browsing_hit": False,
+        "safety_net_triggered": False,
+        "llm_skipped": False,
+        "elapsed_seconds": round(elapsed_ms / 1000, 3),
+        "tiers_used": ["fallback"],
+        "processing_time_ms": elapsed_ms,
+    }
+
+
+@app.get("/health")
+def health_check() -> dict[str, str]:
+    """Simple check to confirm the server is running."""
+    return {"status": "ok"}
+
+
+@app.post("/analyze")
+def analyze_endpoint(payload: AnalyzeRequest) -> dict:
+    """
+    Run the three-tier scam-detection pipeline on a message.
+    Never logs or stores full message text.
+    """
+    cleaned_message = payload.message.strip()
+
+    if not cleaned_message:
+        raise HTTPException(
+            status_code=400,
+            detail="Message cannot be empty. Please provide the message text to analyze.",
+        )
+
+    if len(cleaned_message) > MAX_MESSAGE_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Message is too long ({len(cleaned_message)} characters). "
+                f"Maximum allowed length is {MAX_MESSAGE_LENGTH} characters."
+            ),
+        )
+
+    start = time.perf_counter()
+    try:
+        result = analyze_message(cleaned_message)
+    except Exception as exc:
+        elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
+        # Privacy rule: log error metadata only, NEVER the message text or sender
+        logger.error(
+            "Unexpected pipeline failure (msg_len=%d, error=%s)",
+            len(cleaned_message),
+            type(exc).__name__,
+        )
+        return _api_fallback(elapsed_ms)
+
+    elapsed_ms = round((time.perf_counter() - start) * 1000, 2)
+
+    tiers_used = ["tier1_rules", "tier2_url_checks"]
+    if not result.get("llm_skipped"):
+        if "_llm_error" in result:
+            logger.warning(
+                "LLM tier fell back to safe suspicious mode (msg_len=%d)",
+                len(cleaned_message),
+            )
+            tiers_used.append("tier3_llm_fallback")
+        else:
+            tiers_used.append("tier3_llm")
+
+    response = dict(result)
+    response.pop("_llm_error", None)
+    response["tiers_used"] = tiers_used
+    response["processing_time_ms"] = elapsed_ms
+    return response
