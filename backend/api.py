@@ -12,13 +12,15 @@ from pathlib import Path
 from typing import Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 # Load API keys from backend/.env only (never hardcode secrets)
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
+from auth import CurrentUser, get_current_user  # noqa: E402
+from pairing import router as pairing_router  # noqa: E402
 from pipeline.combiner import analyze_message  # noqa: E402
 
 logger = logging.getLogger("scamshield.api")
@@ -42,6 +44,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+app.include_router(pairing_router)
 
 
 class AnalyzeRequest(BaseModel):
@@ -78,6 +82,19 @@ def _api_fallback(elapsed_ms: float) -> dict:
 def health_check() -> dict[str, str]:
     """Simple check to confirm the server is running."""
     return {"status": "ok"}
+
+
+@app.get("/me")
+def get_my_profile(current_user: CurrentUser = Depends(get_current_user)) -> dict:
+    """Return the authenticated caller's profile (for end-to-end login testing)."""
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "name": current_user.name,
+        "role": current_user.role,
+        "preferred_language": current_user.preferred_language,
+        "created_at": current_user.created_at,
+    }
 
 
 @app.post("/analyze")
