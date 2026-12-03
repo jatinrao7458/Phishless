@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Debug builds only: allows local plain-HTTP calls (127.0.0.1 and laptop Wi-Fi IP).
+         Release builds do not include src/debug and require HTTPS. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

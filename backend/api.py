@@ -9,17 +9,20 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 # Load API keys from backend/.env only (never hardcode secrets)
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from auth import CurrentUser, get_current_user  # noqa: E402
+from auth import CurrentUser, get_current_user, require_role  # noqa: E402
+from events import router as events_router, save_warning_event  # noqa: E402
+from limits import enforce_analyze_limits  # noqa: E402
 from pairing import router as pairing_router  # noqa: E402
 from pipeline.combiner import analyze_message  # noqa: E402
 
@@ -41,11 +44,22 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_allowed_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["*"],
 )
 
 app.include_router(pairing_router)
+app.include_router(events_router)
+
+
+@app.exception_handler(Exception)
+def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Catch-all handler so internal details, keys, or message text are never leaked."""
+    logger.error("Unhandled server error on %s (%s)", request.url.path, type(exc).__name__)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Something went wrong. Please try again later."},
+    )
 
 
 class AnalyzeRequest(BaseModel):
@@ -54,6 +68,10 @@ class AnalyzeRequest(BaseModel):
         default=None,
         max_length=120,
         description="Optional sender phone number or name (may be empty)",
+    )
+    kind: Literal["sms", "call", "screen"] = Field(
+        default="sms",
+        description="Source channel: sms, call, or screen",
     )
 
 
@@ -75,6 +93,8 @@ def _api_fallback(elapsed_ms: float) -> dict:
         "elapsed_seconds": round(elapsed_ms / 1000, 3),
         "tiers_used": ["fallback"],
         "processing_time_ms": elapsed_ms,
+        "event_saved": False,
+        "event_id": None,
     }
 
 
@@ -98,10 +118,13 @@ def get_my_profile(current_user: CurrentUser = Depends(get_current_user)) -> dic
 
 
 @app.post("/analyze")
-def analyze_endpoint(payload: AnalyzeRequest) -> dict:
+def analyze_endpoint(
+    payload: AnalyzeRequest,
+    member: CurrentUser = Depends(require_role("member")),
+) -> dict:
     """
-    Run the three-tier scam-detection pipeline on a message.
-    Never logs or stores full message text.
+    Run the three-tier scam-detection pipeline on a message (member login required).
+    Supervisors receive 403; unauthenticated callers receive 401.
     """
     cleaned_message = payload.message.strip()
 
@@ -119,6 +142,8 @@ def analyze_endpoint(payload: AnalyzeRequest) -> dict:
                 f"Maximum allowed length is {MAX_MESSAGE_LENGTH} characters."
             ),
         )
+
+    enforce_analyze_limits(member.id)
 
     start = time.perf_counter()
     try:
@@ -150,4 +175,14 @@ def analyze_endpoint(payload: AnalyzeRequest) -> dict:
     response.pop("_llm_error", None)
     response["tiers_used"] = tiers_used
     response["processing_time_ms"] = elapsed_ms
+
+    event_id = save_warning_event(
+        member_id=member.id,
+        kind=payload.kind,
+        sender=payload.sender,
+        analysis=response,
+    )
+
+    response["event_saved"] = event_id is not None
+    response["event_id"] = event_id
     return response

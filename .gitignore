@@ -17,3 +17,11 @@ env/
 # Local evaluation logs & results
 backend/results*.csv
 backend/runs/
+
+# Android
+android/local.properties
+android/.gradle/
+android/.idea/
+android/**/build/
+android/app/google-services.json
+*.iml
