@@ -1,4 +1,4 @@
-# Phisless Frontend Rules
+# Phishless Frontend Rules
 
 These rules apply to ALL frontend code, copy, components, and mock/API integrations.
 

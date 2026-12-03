@@ -13,8 +13,8 @@ import { enDictionary } from "./en";
 import { hiDictionary } from "./hi";
 import type { Dictionary } from "./types";
 
-const STORAGE_KEY = "phisless-lang";
-const LANG_EVENT = "phisless-lang-change";
+const STORAGE_KEY = "phishless-lang";
+const LANG_EVENT = "phishless-lang-change";
 
 const DICTIONARIES: Record<LanguageCode, Dictionary> = {
   en: enDictionary,

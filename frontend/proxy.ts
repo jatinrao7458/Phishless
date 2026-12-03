@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const MOCK_SESSION_COOKIE = "phisless_mock_session";
+const MOCK_SESSION_COOKIE = "phishless_mock_session";
 
 function parseMockRole(rawCookie?: string): "supervisor" | "member" | null {
   if (!rawCookie) return null;

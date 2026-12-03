@@ -7,9 +7,9 @@ import type {
   SignUpInput,
 } from "./types";
 
-export const MOCK_SESSION_COOKIE = "phisless_mock_session";
-const MOCK_STORAGE_KEY = "phisless_mock_auth_v1";
-const MOCK_SIGNUPS_KEY = "phisless_mock_signups_v1";
+export const MOCK_SESSION_COOKIE = "phishless_mock_session";
+const MOCK_STORAGE_KEY = "phishless_mock_auth_v1";
+const MOCK_SIGNUPS_KEY = "phishless_mock_signups_v1";
 
 interface StoredMockAccount {
   id: string;
@@ -26,14 +26,14 @@ interface StoredMockAccount {
 export const MOCK_DEMO_ACCOUNTS: StoredMockAccount[] = [
   {
     id: "sup_guardian_1",
-    email: "guardian@phisless.example",
+    email: "guardian@phishless.example",
     name: "Aarav (Guardian)",
     role: "supervisor",
     language: "en",
   },
   {
     id: "mem_maa",
-    email: "member@phisless.example",
+    email: "member@phishless.example",
     name: "Asha (Maa)",
     role: "member",
     language: "hi",

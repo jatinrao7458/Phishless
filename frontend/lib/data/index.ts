@@ -27,13 +27,13 @@ import type {
 } from "@/types";
 
 const DEFAULT_SUPERVISOR_ID = "sup_guardian_1";
-const SAFE_OVERRIDES_KEY = "phisless_marked_safe_ids_v1";
-const REVOKED_LINKS_KEY = "phisless_revoked_link_ids_v1";
-const MEMBER_DELETED_KEY = "phisless_member_deleted_ids_v1";
-const PAIRING_CODES_KEY = "phisless_pairing_codes_v1";
-const CREATED_LINKS_KEY = "phisless_created_links_v1";
-const EXTRA_PROFILES_KEY = "phisless_extra_profiles_v1";
-const PAIRING_ATTEMPTS_KEY = "phisless_pairing_attempts_v1";
+const SAFE_OVERRIDES_KEY = "phishless_marked_safe_ids_v1";
+const REVOKED_LINKS_KEY = "phishless_revoked_link_ids_v1";
+const MEMBER_DELETED_KEY = "phishless_member_deleted_ids_v1";
+const PAIRING_CODES_KEY = "phishless_pairing_codes_v1";
+const CREATED_LINKS_KEY = "phishless_created_links_v1";
+const EXTRA_PROFILES_KEY = "phishless_extra_profiles_v1";
+const PAIRING_ATTEMPTS_KEY = "phishless_pairing_attempts_v1";
 
 const inMemorySafeIds = new Set<string>();
 const inMemoryRevokedLinkIds = new Set<string>();

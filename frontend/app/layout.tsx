@@ -5,7 +5,7 @@ import { Footer, Navbar } from "@/components/layout";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Phisless — Family Scam Shield",
+  title: "Phishless — Family Scam Shield",
   description:
     "Calm, privacy-first scam warnings for Indian families in English and Hindi.",
 };

@@ -1,7 +1,7 @@
 import type { Dictionary } from "./types";
 
 export const enDictionary: Dictionary = {
-  brandName: "Phisless",
+  brandName: "Phishless",
   brandTagline: "AI family scam shield · India",
   skipToContent: "Skip to main content",
   languageSwitchLabel: "Switch language",
@@ -31,7 +31,7 @@ export const enDictionary: Dictionary = {
     reportCybercrimePrefix: "Report cybercrime:",
     reportCybercrimeHelpline: "helpline 1930",
     prototypeNote:
-      "Phisless · Illustrative mock preview (no real people, phone numbers, or live accounts).",
+      "Phishless · Illustrative mock preview (no real people, phone numbers, or live accounts).",
   },
   verdicts: {
     safe: {
@@ -63,7 +63,7 @@ export const enDictionary: Dictionary = {
     heroHeadline:
       "Protect your parents and children from digital scams before money is lost.",
     heroSubheadline:
-      "Phisless flags suspicious messages, calls, and pages from unknown senders, explains the risk in plain English or Hindi, and alerts a trusted family guardian.",
+      "Phishless flags suspicious messages, calls, and pages from unknown senders, explains the risk in plain English or Hindi, and alerts a trusted family guardian.",
     getStartedCta: "Get started",
     howItWorksCta: "See how it works",
     heroCardTitle: "Flagged alert preview",
@@ -141,7 +141,7 @@ export const enDictionary: Dictionary = {
     trustBadge: "Privacy & trust promise",
     trustHeading: "Protection that respects dignity and privacy",
     trustSubtitle:
-      "Trust comes from clear boundaries. Here is what Phisless promises every family:",
+      "Trust comes from clear boundaries. Here is what Phishless promises every family:",
     trustPromises: [
       {
         id: "unknown_only",
@@ -159,7 +159,7 @@ export const enDictionary: Dictionary = {
         id: "warn_only",
         title: "We warn and explain — the family decides",
         description:
-          "Phisless flags risks and explains why in plain words, leaving every decision with you and your family.",
+          "Phishless flags risks and explains why in plain words, leaving every decision with you and your family.",
       },
       {
         id: "no_text_stored",
@@ -219,7 +219,7 @@ export const enDictionary: Dictionary = {
   auth: {
     badgeMock: "Mock auth mode · No backend needed",
     badgeLive: "Supabase auth",
-    pageTitle: "Sign in to Phisless",
+    pageTitle: "Sign in to Phishless",
     pageSubtitle:
       "Access your Guardian or Family Member space in English or Hindi.",
     signInTab: "Sign in",
@@ -302,7 +302,7 @@ export const enDictionary: Dictionary = {
     subtitle:
       "Only flagged alerts (suspicious or likely scam) from active consented family links appear here. Safe messages are never listed.",
     trustNote:
-      "Phisless warns and explains. It only flags and warns. You and your family decide.",
+      "Phishless warns and explains. It only flags and warns. You and your family decide.",
     summaryStrip: {
       flaggedThisWeek: "Flagged this week",
       linkedMembers: "Linked members",

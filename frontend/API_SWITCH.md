@@ -1,4 +1,4 @@
-# Switching Phisless Frontend from Mock Data to the Real Backend API
+# Switching Phishless Frontend from Mock Data to the Real Backend API
 
 All page data flows through [lib/data/index.ts](./lib/data/index.ts) and auth flows through [lib/auth/index.ts](./lib/auth/index.ts). Pages and UI components never call `fetch` or Supabase directly.
 

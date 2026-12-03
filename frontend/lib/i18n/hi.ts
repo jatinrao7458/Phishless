@@ -1,7 +1,7 @@
 import type { Dictionary } from "./types";
 
 export const hiDictionary: Dictionary = {
-  brandName: "Phisless",
+  brandName: "Phishless",
   brandTagline: "परिवार के लिए एआई स्कैम सुरक्षा · भारत",
   skipToContent: "मुख्य सामग्री पर जाएं",
   languageSwitchLabel: "भाषा बदलें",
@@ -31,7 +31,7 @@ export const hiDictionary: Dictionary = {
     reportCybercrimePrefix: "साइबर अपराध की रिपोर्ट करें:",
     reportCybercrimeHelpline: "हेल्पलाइन 1930",
     prototypeNote:
-      "Phisless · केवल उदाहरण डेटा (कोई वास्तविक व्यक्ति, फोन नंबर या लाइव खाता नहीं)।",
+      "Phishless · केवल उदाहरण डेटा (कोई वास्तविक व्यक्ति, फोन नंबर या लाइव खाता नहीं)।",
   },
   verdicts: {
     safe: {
@@ -63,7 +63,7 @@ export const hiDictionary: Dictionary = {
     heroHeadline:
       "पैसे जाने से पहले अपने माता-पिता और बच्चों को डिजिटल धोखाधड़ी से बचाएं।",
     heroSubheadline:
-      "Phisless अनजान भेजने वालों के संदिग्ध संदेशों, कॉल और वेबसाइटों को फ्लैग करता है, हिंदी या अंग्रेजी में सरल कारण समझाता है और अभिभावक को समय पर चेतावनी देता है।",
+      "Phishless अनजान भेजने वालों के संदिग्ध संदेशों, कॉल और वेबसाइटों को फ्लैग करता है, हिंदी या अंग्रेजी में सरल कारण समझाता है और अभिभावक को समय पर चेतावनी देता है।",
     getStartedCta: "शुरू करें",
     howItWorksCta: "जानें यह कैसे काम करता है",
     heroCardTitle: "फ्लैग की गई चेतावनी का पूर्वावलोकन",
@@ -141,7 +141,7 @@ export const hiDictionary: Dictionary = {
     trustBadge: "गोपनीयता और विश्वास का वादा",
     trustHeading: "सुरक्षा जो सम्मान और गोपनीयता बनाए रखे",
     trustSubtitle:
-      "विश्वास स्पष्ट सीमाओं से बनता है। हर परिवार से Phisless के पांच वादे:",
+      "विश्वास स्पष्ट सीमाओं से बनता है। हर परिवार से Phishless के पांच वादे:",
     trustPromises: [
       {
         id: "unknown_only",
@@ -159,7 +159,7 @@ export const hiDictionary: Dictionary = {
         id: "warn_only",
         title: "हम चेतावनी और कारण बताते हैं — निर्णय परिवार का",
         description:
-          "Phisless जोखिम को फ्लैग करता है और सरल शब्दों में समझाता है, अंतिम निर्णय हमेशा आपका और आपके परिवार का रहता है।",
+          "Phishless जोखिम को फ्लैग करता है और सरल शब्दों में समझाता है, अंतिम निर्णय हमेशा आपका और आपके परिवार का रहता है।",
       },
       {
         id: "no_text_stored",
@@ -219,7 +219,7 @@ export const hiDictionary: Dictionary = {
   auth: {
     badgeMock: "मॉक ऑथ मोड · बैकएंड की जरूरत नहीं",
     badgeLive: "सुपबेस ऑथ",
-    pageTitle: "Phisless में साइन इन करें",
+    pageTitle: "Phishless में साइन इन करें",
     pageSubtitle:
       "अंग्रेजी या हिंदी में अपने अभिभावक या सदस्य क्षेत्र में जाएं।",
     signInTab: "साइन इन",
@@ -302,7 +302,7 @@ export const hiDictionary: Dictionary = {
     subtitle:
       "यहाँ केवल सक्रिय सहमति वाले पारिवारिक लिंक से फ्लैग की गई चेतावनियाँ (संदिग्ध या संभावित धोखाधड़ी) दिखती हैं। सुरक्षित संदेश कभी सूचीबद्ध नहीं होते।",
     trustNote:
-      "Phisless चेतावनी देता है और कारण समझाता है। यह केवल फ्लैग और चेतावनी देता है। निर्णय आप और आपका परिवार लेता है।",
+      "Phishless चेतावनी देता है और कारण समझाता है। यह केवल फ्लैग और चेतावनी देता है। निर्णय आप और आपका परिवार लेता है।",
     summaryStrip: {
       flaggedThisWeek: "इस सप्ताह फ्लैग किए गए",
       linkedMembers: "जुड़े सदस्य",
