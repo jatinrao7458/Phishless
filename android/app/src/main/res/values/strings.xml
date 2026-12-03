@@ -85,6 +85,7 @@
     <string name="err_password_short">Please use at least 8 characters for your password.</string>
     <string name="err_wrong_credentials">Email or password did not match. Please check and try again.</string>
     <string name="err_email_confirm_still_on">Account created, but email confirmation is still enabled in Supabase Auth (turn off Confirm email in Supabase Authentication → Providers → Email to sign in immediately).</string>
+    <string name="err_email_auth_disabled">Email sign-in and sign-up are currently turned off on the server (enable the Email provider in Supabase Authentication → Providers → Email).</string>
     <string name="err_no_internet">Could not connect right now. Please check your mobile data or Wi-Fi and try again.</string>
     <string name="err_server_problem">Our server is taking a moment to respond. Please try again in a few seconds.</string>
     <string name="err_signup_generic">Could not finish creating your account right now. Please check your details and try again.</string>

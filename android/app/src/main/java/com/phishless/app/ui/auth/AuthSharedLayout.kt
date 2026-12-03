@@ -92,6 +92,7 @@ fun isValidEmailFormat(email: String): Boolean {
 fun authErrorMessage(kind: AuthErrorKind): String = when (kind) {
     AuthErrorKind.WRONG_CREDENTIALS -> stringResource(R.string.err_wrong_credentials)
     AuthErrorKind.EMAIL_CONFIRM_STILL_ON -> stringResource(R.string.err_email_confirm_still_on)
+    AuthErrorKind.EMAIL_AUTH_DISABLED -> stringResource(R.string.err_email_auth_disabled)
     AuthErrorKind.NO_INTERNET -> stringResource(R.string.err_no_internet)
     AuthErrorKind.SERVER_PROBLEM -> stringResource(R.string.err_server_problem)
     AuthErrorKind.SIGNUP_FAILED -> stringResource(R.string.err_signup_generic)
