@@ -54,7 +54,7 @@ fun SignInScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "Phishless",
+            text = "PhishLess",
             style = MaterialTheme.typography.headlineLarge,
         )
         Spacer(modifier = Modifier.height(6.dp))

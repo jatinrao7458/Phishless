@@ -105,7 +105,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Phishless",
+                text = "PhishLess",
                 style = MaterialTheme.typography.headlineSmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,7 +156,7 @@ fun HomeScreen(
                         text = if (permissionsReady) {
                             "SMS & Contacts protection is active. Saved contacts are ignored; only unknown-sender texts are checked."
                         } else {
-                            "Setup needed: grant SMS, Contacts, and Notification permissions so Phishless can check unknown-sender texts."
+                            "Setup needed: grant SMS, Contacts, and Notification permissions so PhishLess can check unknown-sender texts."
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )

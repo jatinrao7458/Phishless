@@ -158,7 +158,7 @@ fun WarningResultScreen(
                 Text(
                     text = "• Call National Cyber Crime Helpline: 1930\n" +
                         "• Report online: https://cybercrime.gov.in\n" +
-                        "• Do not delete the message from your SMS app if you plan to report it — Phishless never blocks or deletes messages.",
+                        "• Do not delete the message from your SMS app if you plan to report it — PhishLess never blocks or deletes messages.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(modifier = Modifier.height(10.dp))

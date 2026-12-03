@@ -145,7 +145,7 @@ fun PermissionsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Phishless explains why each permission is needed before opening Android's settings or popup.",
+            text = "PhishLess explains why each permission is needed before opening Android's settings or popup.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -155,7 +155,7 @@ fun PermissionsScreen(
         // 1. SMS Permission
         PermissionExplainCard(
             title = "1. Receive Incoming SMS",
-            explanation = "So Phishless can check unknown-sender SMS messages for scams the moment they arrive. " +
+            explanation = "So PhishLess can check unknown-sender SMS messages for scams the moment they arrive. " +
                 "We never block, hide, or delete any message, and message text is never stored.",
             granted = smsGranted,
             buttonText = "Continue & Allow SMS",
@@ -179,7 +179,7 @@ fun PermissionsScreen(
         // 3. Notification Permission (Android 13+ / Android 15)
         PermissionExplainCard(
             title = "3. Show Warning Notifications",
-            explanation = "Needed on Android 13+ (including Android 15) so Phishless can warn you immediately " +
+            explanation = "Needed on Android 13+ (including Android 15) so PhishLess can warn you immediately " +
                 "when an unknown text looks suspicious or like a scam.",
             granted = notifGranted,
             buttonText = "Continue & Allow Notifications",
@@ -239,7 +239,7 @@ fun PermissionsScreen(
                 if (!listenerEnabled) {
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "On Android 15 sideloaded builds: if Android grays out Phishless as a " +
+                        text = "On Android 15 sideloaded builds: if Android grays out PhishLess as a " +
                             "'Restricted setting', first open App Info below -> tap ⋮ (top right) -> " +
                             "'Allow restricted settings', then return to Notification Access.",
                         style = MaterialTheme.typography.bodySmall,
@@ -391,8 +391,8 @@ fun PermissionsScreen(
                 Text(
                     text = "• Restricted setting (Android 13-15 sideloads): open App Info below -> ⋮ (top right) -> Allow restricted settings.\n" +
                         "• POCO / Xiaomi HyperOS: in App Info -> Other permissions, check 'Display pop-up windows while running in the background' and 'Display pop-up windows'. Also check 'Display over other apps'.\n" +
-                        "• Samsung One UI: check Settings -> Apps -> Special access -> 'Appear on top' is ON for Phishless.\n" +
-                        "• Battery: set Phishless to Unrestricted / No restrictions so alerts stay alive.",
+                        "• Samsung One UI: check Settings -> Apps -> Special access -> 'Appear on top' is ON for PhishLess.\n" +
+                        "• Battery: set PhishLess to Unrestricted / No restrictions so alerts stay alive.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -405,7 +405,7 @@ fun PermissionsScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Open Phishless App Info")
+                    Text("Open PhishLess App Info")
                 }
             }
         }

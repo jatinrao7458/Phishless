@@ -328,7 +328,7 @@ class PhishlessOverlayService : Service() {
                 "Active Overlay Alert",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Shown briefly while a Phishless scam warning overlay is open."
+                description = "Shown briefly while a PhishLess scam warning overlay is open."
             }
             manager.createNotificationChannel(channel)
         }

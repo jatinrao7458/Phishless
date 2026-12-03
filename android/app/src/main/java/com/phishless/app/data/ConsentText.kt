@@ -54,7 +54,7 @@ object ConsentText {
         "You can turn 'Display over other apps' off at any time in Android Settings."
 
     const val OVERLAY_FALLBACK_NOTE =
-        "If overlay permission is turned off, Phishless automatically falls back to a normal notification so no scam warning is ever lost."
+        "If overlay permission is turned off, PhishLess automatically falls back to a normal notification so no scam warning is ever lost."
 
     // ── Overlay card copy in English & Hindi (Stage 4, Part 2) ──────────────
     data class OverlayCopy(
@@ -91,13 +91,13 @@ object ConsentText {
         reportButton = "Report",
         dismissButton = "Dismiss",
         openDetailsButton = "Tap for full warning & 1930 helpline →",
-        foregroundNoticeTitle = "Phishless warning active",
+        foregroundNoticeTitle = "PhishLess warning active",
         foregroundNoticeBody = "Showing a scam warning bubble on your screen.",
         helplineNote = "Need help? Call Cyber Helpline 1930 or tap Report (cybercrime.gov.in).",
         noExtraFlags = "Based on the message risk checks (message text is never shown here).",
         queuedSuffix = { count -> "+$count more" },
         bubbleContentDescription = { level ->
-            "Phishless safety alert: $level. Double tap to expand warning, or drag to move."
+            "PhishLess safety alert: $level. Double tap to expand warning, or drag to move."
         },
     )
 

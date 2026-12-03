@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Phishless"
+rootProject.name = "PhishLess"
 include(":app")
