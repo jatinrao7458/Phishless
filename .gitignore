@@ -1,5 +1,7 @@
-# API keys — NEVER commit this
+# API keys & Firebase server credentials — NEVER commit these
 backend/.env
+backend/firebase-service-account.json
+backend/*firebase*adminsdk*.json
 
 # Python
 __pycache__/
@@ -25,3 +27,6 @@ android/.idea/
 android/**/build/
 android/app/google-services.json
 *.iml
+firebase-service-account.json
+backend/firebase-service-account.json
+android/app/google-services.json

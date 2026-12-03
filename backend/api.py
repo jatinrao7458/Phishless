@@ -25,6 +25,7 @@ from events import router as events_router, save_warning_event  # noqa: E402
 from limits import enforce_analyze_limits  # noqa: E402
 from pairing import router as pairing_router  # noqa: E402
 from pipeline.combiner import analyze_message  # noqa: E402
+from push import notify_linked_supervisors, router as push_router  # noqa: E402
 
 logger = logging.getLogger("scamshield.api")
 
@@ -50,6 +51,7 @@ app.add_middleware(
 
 app.include_router(pairing_router)
 app.include_router(events_router)
+app.include_router(push_router)
 
 
 @app.exception_handler(Exception)
@@ -182,6 +184,14 @@ def analyze_endpoint(
         sender=payload.sender,
         analysis=response,
     )
+
+    if event_id is not None:
+        notify_linked_supervisors(
+            member_id=member.id,
+            member_name=member.name or member.email or "Family Member",
+            event_id=event_id,
+            analysis=response,
+        )
 
     response["event_saved"] = event_id is not None
     response["event_id"] = event_id

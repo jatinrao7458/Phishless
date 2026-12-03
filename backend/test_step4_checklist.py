@@ -111,7 +111,9 @@ def main() -> None:
 
         row = admin.table("events").select("*").eq("id", ev_id).single().execute().data
         row_dump = str(row)
-        assert "KYC has expired" not in row_dump
+        assert scam_msg not in row_dump
+        assert "Dear Customer" not in row_dump
+        assert "ref=secret" not in row_dump
         assert "98XXXXXX10" not in row_dump
         assert "http://" not in row_dump
         assert row["sender_hash"] and len(row["sender_hash"]) == 64

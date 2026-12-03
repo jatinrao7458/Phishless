@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Phishless</string>
+    <string name="notification_listener_label">Phishless Scam Check (Messages Only)</string>
 </resources>

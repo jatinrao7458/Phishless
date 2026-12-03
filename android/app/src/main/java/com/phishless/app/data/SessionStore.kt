@@ -102,6 +102,15 @@ class SessionStore(context: Context) {
             .apply()
     }
 
+    fun saveFcmToken(token: String) {
+        prefs.edit().putString(KEY_FCM_TOKEN, encrypt(token)).apply()
+    }
+
+    fun getFcmToken(): String? {
+        val enc = prefs.getString(KEY_FCM_TOKEN, null) ?: return null
+        return decrypt(enc)
+    }
+
     private fun getOrCreateKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
@@ -157,5 +166,6 @@ class SessionStore(context: Context) {
         private const val KEY_LANG = "preferred_language"
         private const val KEY_BACKEND_MODE = "backend_mode"
         private const val KEY_WIFI_URL = "wifi_url"
+        private const val KEY_FCM_TOKEN = "enc_fcm_token"
     }
 }

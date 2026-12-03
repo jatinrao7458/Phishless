@@ -1,12 +1,14 @@
 package com.phishless.app.ui
 
 import android.Manifest
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.service.notification.NotificationListenerService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +40,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.phishless.app.data.ConsentText
+import com.phishless.app.overlay.OverlayPermissionHelper
+import com.phishless.app.sms.NotificationListenerStatus
+import com.phishless.app.sms.PhishlessNotificationListener
 
 fun hasAllMemberPermissions(context: Context): Boolean {
     val smsOk = ContextCompat.checkSelfPermission(
@@ -62,8 +73,25 @@ fun PermissionsScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    // Incrementing refreshTick forces recomposition right after a permission dialog returns
+    val lifecycleOwner = LocalLifecycleOwner.current
     var refreshTick by remember { mutableIntStateOf(0) }
+
+    // Refresh permission, listener, and overlay status on resume or external AppOps revocation
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refreshTick++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        val unwatchOverlay = OverlayPermissionHelper.watchOverlayChanges(context) {
+            refreshTick++
+        }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            unwatchOverlay()
+        }
+    }
 
     val smsGranted = remember(refreshTick) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) ==
@@ -80,6 +108,13 @@ fun PermissionsScreen(
         } else {
             true
         }
+    }
+    val listenerEnabled = remember(refreshTick) {
+        NotificationListenerStatus.isPermissionEnabled(context)
+    }
+    val listenerConnected by NotificationListenerStatus.isConnected.collectAsState()
+    val overlayGranted = remember(refreshTick) {
+        OverlayPermissionHelper.isOverlayGranted(context)
     }
 
     val permLauncher = rememberLauncherForActivityResult(
@@ -110,7 +145,7 @@ fun PermissionsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Phishless asks for each permission one by one and explains why before the Android popup opens.",
+            text = "Phishless explains why each permission is needed before opening Android's settings or popup.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -155,9 +190,191 @@ fun PermissionsScreen(
             },
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 4. Notification Access (Google Messages RCS / Chat supplement)
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = ConsentText.NOTIF_LISTENER_TITLE,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = when {
+                            listenerEnabled && listenerConnected -> "ACTIVE"
+                            listenerEnabled && !listenerConnected -> "STOPPED"
+                            else -> "OFF"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = when {
+                            listenerEnabled && listenerConnected -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.error
+                        },
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = ConsentText.NOTIF_LISTENER_READS, style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = ConsentText.NOTIF_LISTENER_NEVER_READS, style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = ConsentText.NOTIF_LISTENER_CONTROL,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+
+                if (!listenerEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "On Android 15 sideloaded builds: if Android grays out Phishless as a " +
+                            "'Restricted setting', first open App Info below -> tap ⋮ (top right) -> " +
+                            "'Allow restricted settings', then return to Notification Access.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("I Understand — Open Notification Access")
+                    }
+                } else if (!listenerConnected) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Notification Access is enabled, but the service is currently disconnected or stopped by Android/HyperOS.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Button(
+                            onClick = {
+                                NotificationListenerService.requestRebind(
+                                    ComponentName(context, PhishlessNotificationListener::class.java),
+                                )
+                                refreshTick++
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("Reconnect Service")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("Open Settings")
+                        }
+                    }
+                } else {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = {
+                            context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Manage Notification Access")
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 5. Calm Warning Overlay (Display over other apps — Stage 4 Part 1)
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = ConsentText.OVERLAY_TITLE,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = if (overlayGranted) "ACTIVE" else "OFF (NOTIFICATION ONLY)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (overlayGranted) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = ConsentText.OVERLAY_WHAT_IT_SHOWS, style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text = ConsentText.OVERLAY_WHAT_IT_NEVER_DOES, style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = ConsentText.OVERLAY_CONTROL,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = ConsentText.OVERLAY_FALLBACK_NOTE,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (overlayGranted) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+                if (!overlayGranted) {
+                    Button(
+                        onClick = { OverlayPermissionHelper.openOverlaySettings(context) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("I Understand — Open Overlay Settings")
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { OverlayPermissionHelper.openOverlaySettings(context) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Manage Overlay Permission")
+                    }
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
-        // POCO / Xiaomi HyperOS background reliability card
+        // Phone brand reliability card (HyperOS / One UI)
         Card(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -166,17 +383,16 @@ fun PermissionsScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "POCO / Xiaomi HyperOS Background Reliability",
+                    text = "Phone Brand Reliability & Restricted Settings",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Incoming SMS broadcasts are system-exempt on Android, so they can wake Phishless even when closed. " +
-                        "On POCO / HyperOS, check App Info if background checks ever stop:\n" +
-                        "• Battery / App battery saver (if shown): Unrestricted / No restrictions\n" +
-                        "• Permissions: verify SMS, Contacts, and Notifications are Allowed\n" +
-                        "• If Android 15 shows 'Restricted setting', tap ⋮ (top right) -> Allow restricted settings.",
+                    text = "• Restricted setting (Android 13-15 sideloads): open App Info below -> ⋮ (top right) -> Allow restricted settings.\n" +
+                        "• POCO / Xiaomi HyperOS: in App Info -> Other permissions, check 'Display pop-up windows while running in the background' and 'Display pop-up windows'. Also check 'Display over other apps'.\n" +
+                        "• Samsung One UI: check Settings -> Apps -> Special access -> 'Appear on top' is ON for Phishless.\n" +
+                        "• Battery: set Phishless to Unrestricted / No restrictions so alerts stay alive.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
