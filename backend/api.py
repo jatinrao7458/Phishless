@@ -122,11 +122,11 @@ def get_my_profile(current_user: CurrentUser = Depends(get_current_user)) -> dic
 @app.post("/analyze")
 def analyze_endpoint(
     payload: AnalyzeRequest,
-    member: CurrentUser = Depends(require_role("member")),
+    member: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """
-    Run the three-tier scam-detection pipeline on a message (member login required).
-    Supervisors receive 403; unauthenticated callers receive 401.
+    Run the three-tier scam-detection pipeline on a message (authenticated user required).
+    Unauthenticated callers receive 401.
     """
     cleaned_message = payload.message.strip()
 

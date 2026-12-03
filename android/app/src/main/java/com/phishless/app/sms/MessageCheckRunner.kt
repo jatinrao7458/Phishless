@@ -34,10 +34,7 @@ object MessageCheckRunner {
         if (trimmedBody.isEmpty()) return
 
         val sessionStore = SessionStore(context)
-        var session = sessionStore.getSession()
-        if (session == null || session.role != "member") {
-            return
-        }
+        var session = sessionStore.getSession() ?: return
 
         val hasContactsPerm = ContextCompat.checkSelfPermission(
             context,

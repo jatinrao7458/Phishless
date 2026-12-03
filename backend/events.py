@@ -144,10 +144,10 @@ def list_events(
     current_user: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """
-    Either role:
-    - Member: returns their own events, newest first, with optional verdict filter & paging.
-    - Supervisor: returns events ONLY for members with an active consented link,
-      newest first, with optional member_id/verdict filters & paging.
+    Unified user & guardian history:
+    - Returns the caller's own events AND events for actively consented linked
+      members (where caller is supervisor_id in family_links), newest first.
+    - If member_id is given, verifies caller == member_id OR active guardian link.
     """
     if member_id is not None:
         try:
@@ -157,28 +157,6 @@ def list_events(
 
     admin = get_supabase_admin()
 
-    if current_user.role == "member":
-        if member_id is not None and member_id != current_user.id:
-            raise HTTPException(
-                status_code=403,
-                detail="Forbidden. Members can only view their own events.",
-            )
-        query = (
-            admin.table("events")
-            .select(_EVENT_COLUMNS)
-            .eq("member_id", current_user.id)
-        )
-        if verdict is not None:
-            query = query.eq("verdict", verdict)
-        resp = (
-            query.order("created_at", desc=True)
-            .range(offset, offset + limit - 1)
-            .execute()
-        )
-        rows = resp.data or []
-        return {"events": rows, "count": len(rows), "limit": limit, "offset": offset}
-
-    # Supervisor path: require active family link with consent
     links_resp = (
         admin.table("family_links")
         .select("member_id")
@@ -188,7 +166,8 @@ def list_events(
         .in_("consent_type", ["self", "guardian"])
         .execute()
     )
-    allowed_ids = [row["member_id"] for row in (links_resp.data or [])]
+    guarded_member_ids = [row["member_id"] for row in (links_resp.data or [])]
+    allowed_ids = list({current_user.id, *guarded_member_ids})
 
     if member_id is not None:
         if member_id not in allowed_ids:
@@ -199,9 +178,6 @@ def list_events(
         target_ids = [member_id]
     else:
         target_ids = allowed_ids
-
-    if not target_ids:
-        return {"events": [], "count": 0, "limit": limit, "offset": offset}
 
     prof_resp = (
         admin.table("profiles")
@@ -226,7 +202,10 @@ def list_events(
     )
     rows = ev_resp.data or []
     for row in rows:
-        row["member_name"] = names_by_id.get(row["member_id"], "")
+        if row["member_id"] == current_user.id:
+            row["member_name"] = names_by_id.get(row["member_id"]) or current_user.name or "You"
+        else:
+            row["member_name"] = names_by_id.get(row["member_id"], "")
     return {"events": rows, "count": len(rows), "limit": limit, "offset": offset}
 
 
@@ -234,11 +213,11 @@ def list_events(
 def mark_event_safe(
     event_id: str,
     payload: Optional[MarkSafeRequest] = Body(default=None),
-    supervisor: CurrentUser = Depends(require_role("supervisor")),
+    supervisor: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """
-    Supervisor-only: mark an actively linked member's flagged event as safe.
-    Preserves original_verdict and records reviewed_by, reviewed_at, and optional review_note.
+    Guardian-only (per active link): mark an actively linked member's flagged
+    event as safe. Preserves original_verdict and records audit fields.
     """
     try:
         UUID(event_id)
@@ -300,9 +279,9 @@ def mark_event_safe(
 @router.delete("/{event_id}")
 def delete_own_event(
     event_id: str,
-    member: CurrentUser = Depends(require_role("member")),
+    member: CurrentUser = Depends(get_current_user),
 ) -> dict:
-    """Member-only: delete one of their own warning events."""
+    """Owner-only: delete one of your own warning events."""
     try:
         UUID(event_id)
     except ValueError:

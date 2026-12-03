@@ -102,7 +102,7 @@ fun SettingsScreen(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Choose how the app reaches your laptop FastAPI server during development.",
+            text = "Default live server: ${BuildConfig.DEFAULT_WIFI_URL}. You can also switch to a local Wi-Fi or USB dev server.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -114,19 +114,30 @@ fun SettingsScreen(
                 selected = selectedMode == BackendMode.WIFI,
                 onClick = { selectedMode = BackendMode.WIFI },
             )
-            Text("Wi-Fi IP (same Wi-Fi / hotspot)")
+            Text("Live Cloud / Custom URL (HTTPS or Wi-Fi)")
         }
 
         if (selectedMode == BackendMode.WIFI) {
             OutlinedTextField(
                 value = wifiUrl,
                 onValueChange = { wifiUrl = it },
-                label = { Text("Laptop Wi-Fi URL") },
+                label = { Text("Server URL") },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, bottom = 12.dp),
+                    .padding(start = 16.dp, bottom = 8.dp),
             )
+            if (wifiUrl.trim().trimEnd('/') != BuildConfig.DEFAULT_WIFI_URL.trimEnd('/')) {
+                OutlinedButton(
+                    onClick = {
+                        wifiUrl = BuildConfig.DEFAULT_WIFI_URL
+                        selectedMode = BackendMode.WIFI
+                    },
+                    modifier = Modifier.padding(start = 16.dp, bottom = 12.dp),
+                ) {
+                    Text("Use Live Render Server")
+                }
+            }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {

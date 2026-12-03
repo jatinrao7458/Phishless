@@ -131,7 +131,7 @@ fun HomeScreen(
             shape = MaterialTheme.shapes.small,
         ) {
             Text(
-                text = if (isSupervisor) "ROLE: SUPERVISOR (GUARDIAN)" else "ROLE: MEMBER (PROTECTED)",
+                text = "ACTIVE PROTECTION & FAMILY GUARD",
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             )
@@ -139,7 +139,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        if (isSupervisor) {
+        run {
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -148,50 +148,7 @@ fun HomeScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Guardian Dashboard",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "You are signed in as a Family Supervisor. You will receive push alerts " +
-                            "when a linked member gets a suspicious or scam message.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = if (supNotifGranted) {
-                            "Push notifications: ALLOWED"
-                        } else {
-                            "Push notifications: OFF (tap below to receive alerts)"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (supNotifGranted) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
-                    )
-                }
-            }
-            if (!supNotifGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = { supNotifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Allow Push Alert Notifications")
-                }
-            }
-        } else {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Member Protection Home",
+                        text = "Your Phone & Family Protection",
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -202,6 +159,12 @@ fun HomeScreen(
                             "Setup needed: grant SMS, Contacts, and Notification permissions so Phishless can check unknown-sender texts."
                         },
                         style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "You can also guard family members around you and receive push alerts when they receive risky messages.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(modifier = Modifier.height(6.dp))
 
@@ -404,7 +367,7 @@ fun HomeScreen(
             onClick = onOpenEvents,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (isSupervisor) "View Family Alerts" else "My Alert History")
+            Text("View Family & My Alerts")
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -412,7 +375,7 @@ fun HomeScreen(
             onClick = onOpenPairing,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (isSupervisor) "Invite Family / My Links" else "Family Sharing & Consent")
+            Text("Family Links (Guard or Get Guarded)")
         }
 
         Spacer(modifier = Modifier.height(16.dp))

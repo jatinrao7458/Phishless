@@ -92,11 +92,12 @@ def _generate_pairing_code() -> str:
 
 @router.post("/code")
 def create_pairing_code(
-    supervisor: CurrentUser = Depends(require_role("supervisor")),
+    supervisor: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """
-    Supervisor-only: create a single-use 6-digit pairing code valid for 10 minutes.
-    Limits each supervisor to MAX_ACTIVE_CODES_PER_SUPERVISOR active codes at once.
+    Create a single-use 6-digit pairing code valid for 10 minutes so the caller
+    can act as a family guardian for someone who accepts the code.
+    Limits each user to MAX_ACTIVE_CODES_PER_SUPERVISOR active codes at once.
     """
     admin = get_supabase_admin()
     now_utc = datetime.now(timezone.utc)
@@ -157,10 +158,10 @@ def create_pairing_code(
 @router.post("/preview")
 def preview_pairing_code(
     payload: PreviewCodeRequest,
-    member: CurrentUser = Depends(require_role("member")),
+    member: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """
-    Member-only: preview who created a pairing code and what will be shared.
+    Preview who created a pairing code and what will be shared.
     Does NOT consume the code, and returns one generic error for wrong,
     expired, or already-used codes.
     """
@@ -197,7 +198,6 @@ def preview_pairing_code(
         admin.table("profiles")
         .select("name")
         .eq("id", sup_id)
-        .eq("role", "supervisor")
         .maybe_single()
         .execute()
     )
@@ -215,11 +215,11 @@ def preview_pairing_code(
 @router.post("/accept")
 def accept_pairing_code(
     payload: AcceptCodeRequest,
-    member: CurrentUser = Depends(require_role("member")),
+    member: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """
-    Member-only: explicitly accept a pairing code, create an active family_links
-    row with consent timestamp, and atomically mark the code as used.
+    Explicitly accept a pairing code, create an active family_links row with
+    consent timestamp (caller as member, code creator as guardian), and mark used.
     """
     if not payload.agreed:
         raise HTTPException(

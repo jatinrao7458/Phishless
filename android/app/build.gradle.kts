@@ -28,7 +28,7 @@ android {
 
         buildConfigField("String", "SUPABASE_URL", "\"${propOrEmpty("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${propOrEmpty("SUPABASE_ANON_KEY")}\"")
-        buildConfigField("String", "DEFAULT_WIFI_URL", "\"${propOrEmpty("DEFAULT_WIFI_URL").ifBlank { "http://10.70.15.236:8000" }}\"")
+        buildConfigField("String", "DEFAULT_WIFI_URL", "\"${propOrEmpty("DEFAULT_WIFI_URL").ifBlank { "https://phishless.onrender.com" }}\"")
         buildConfigField("String", "ADB_REVERSE_URL", "\"http://127.0.0.1:8000\"")
     }
 

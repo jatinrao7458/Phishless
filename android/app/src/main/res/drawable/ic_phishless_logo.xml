@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Soft protective shield base -->
+    <path
+        android:fillColor="#0F5C5C"
+        android:pathData="M48,10C35,15.5 23,18.5 16,20V46C16,66.5 29.8,82.2 48,88C66.2,82.2 80,66.5 80,46V20C73,18.5 61,15.5 48,10Z" />
+    <!-- Inner sanctuary cushion -->
+    <path
+        android:fillColor="#CFECE9"
+        android:pathData="M48,17C37.5,21.4 27.5,24 22,25.2V45.8C22,62.4 33.1,75.2 48,80.4C62.9,75.2 74,62.4 74,45.8V25.2C68.5,24 58.5,21.4 48,17Z" />
+    <!-- Warm home roof arch (family sanctuary) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M31,47L48,33L65,47"
+        android:strokeColor="#0F5C5C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.5" />
+    <!-- Gentle protective check curve / warm center -->
+    <path
+        android:fillColor="#9A5800"
+        android:pathData="M48,47a6,6 0 1,0 0,12a6,6 0 1,0 0,-12z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38,63C41.5,66.5 45,67.5 48,67.5C51,67.5 54.5,66.5 58,63"
+        android:strokeColor="#0F5C5C"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.5" />
+</vector>

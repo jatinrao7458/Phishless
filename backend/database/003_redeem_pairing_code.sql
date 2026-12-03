@@ -53,16 +53,12 @@ BEGIN
         RAISE EXCEPTION 'SELF_LINK_NOT_ALLOWED';
     END IF;
 
-    SELECT p.role, p.name INTO v_sup_role, v_sup_name
+    SELECT p.name INTO v_sup_name
     FROM public.profiles AS p
     WHERE p.id = v_sup_id;
 
-    SELECT p.role INTO v_mem_role
-    FROM public.profiles AS p
-    WHERE p.id = p_member_id;
-
-    IF v_sup_role IS DISTINCT FROM 'supervisor' OR v_mem_role IS DISTINCT FROM 'member' THEN
-        RAISE EXCEPTION 'INVALID_ROLES';
+    IF NOT FOUND OR NOT EXISTS (SELECT 1 FROM public.profiles AS p WHERE p.id = p_member_id) THEN
+        RAISE EXCEPTION 'PROFILE_NOT_FOUND';
     END IF;
 
     SELECT fl.status INTO v_existing_status

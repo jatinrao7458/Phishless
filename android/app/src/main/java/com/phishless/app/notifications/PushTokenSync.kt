@@ -18,7 +18,6 @@ object PushTokenSync {
     private val executor = Executors.newSingleThreadExecutor()
 
     fun syncIfSupervisor(context: Context, session: UserSession) {
-        if (session.role != "supervisor") return
         val appContext = context.applicationContext
 
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->

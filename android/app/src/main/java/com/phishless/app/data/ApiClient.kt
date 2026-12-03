@@ -73,8 +73,9 @@ class ApiClient(
     }
 
     private val http = OkHttpClient.Builder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(55, TimeUnit.SECONDS)
+        .writeTimeout(15, TimeUnit.SECONDS)
         .build()
 
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
@@ -126,6 +127,73 @@ class ApiClient(
         } catch (e: IOException) {
             Result.failure(
                 IOException("Network error. Check internet and backend URL ($backendUrl).", e)
+            )
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Registers a new account in Supabase Auth with public anon key ONLY and signs in immediately.
+     * Requires "Confirm email" to be OFF in Supabase Auth (Authentication -> Providers -> Email).
+     */
+    fun signUp(
+        name: String,
+        email: String,
+        password: String,
+        preferredLanguage: String,
+        backendUrl: String,
+    ): Result<UserSession> {
+        val supabaseUrl = BuildConfig.SUPABASE_URL.trim().trimEnd('/')
+        val anonKey = BuildConfig.SUPABASE_ANON_KEY.trim()
+
+        if (supabaseUrl.isBlank() || anonKey.isBlank()) {
+            return Result.failure(
+                IllegalStateException("SUPABASE_URL or SUPABASE_ANON_KEY missing in android/local.properties")
+            )
+        }
+
+        return try {
+            val cleanEmail = email.trim()
+            val meta = JSONObject()
+                .put("name", name.trim())
+                .put("role", "member")
+                .put("preferred_language", if (preferredLanguage.equals("Hindi", true)) "Hindi" else "English")
+
+            val payload = JSONObject()
+                .put("email", cleanEmail)
+                .put("password", password)
+                .put("data", meta)
+                .toString()
+                .toRequestBody(jsonMedia)
+
+            val req = Request.Builder()
+                .url("$supabaseUrl/auth/v1/signup")
+                .addHeader("apikey", anonKey)
+                .addHeader("Content-Type", "application/json")
+                .post(payload)
+                .build()
+
+            http.newCall(req).execute().use { resp ->
+                val raw = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    val msg = parseErrorMessage(raw) ?: "Sign-up failed (${resp.code})"
+                    return Result.failure(IllegalArgumentException(msg))
+                }
+
+                val json = JSONObject(raw)
+                val access = json.optString("access_token", "")
+                val refresh = json.optString("refresh_token", "")
+                if (access.isNotBlank()) {
+                    return fetchProfile(access, refresh, backendUrl)
+                }
+                Result.failure(
+                    IllegalStateException("Confirm email is still enabled on Supabase Auth.")
+                )
+            }
+        } catch (e: IOException) {
+            Result.failure(
+                IOException("Network error while creating account.", e)
             )
         } catch (e: Exception) {
             Result.failure(e)

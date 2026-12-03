@@ -1,4 +1,102 @@
 <resources>
-    <string name="app_name">Phishless</string>
-    <string name="notification_listener_label">Phishless Scam Check (Messages Only)</string>
+    <!-- Change the working app name in this single place -->
+    <string name="app_name" translatable="false">Phisless</string>
+    <string name="notification_listener_label">Phisless Scam Check (Messages Only)</string>
+
+    <!-- Brand & shared UI -->
+    <string name="app_tagline">Calm family protection against scam messages — warns gently, never blocks.</string>
+    <string name="cd_brand_logo">Phisless family protection shield</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+    <string name="loading_please_wait">Please wait…</string>
+    <string name="lang_english">English</string>
+    <string name="lang_hindi">हिन्दी (Hindi)</string>
+    <string name="language_label">Preferred language</string>
+
+    <!-- Verdict badges (fixed meaning + icon + text) -->
+    <string name="verdict_safe">Safe</string>
+    <string name="verdict_suspicious">Suspicious</string>
+    <string name="verdict_scam">Likely scam</string>
+
+    <!-- Role selection cards -->
+    <string name="role_section_title">How will you use this phone?</string>
+    <string name="role_guardian_title">I want to protect my family</string>
+    <string name="role_guardian_desc">Receive scam alerts when a linked family member gets a risky message.</string>
+    <string name="role_member_title">I want protection</string>
+    <string name="role_member_desc">Get calm warnings for unknown-sender messages. Saved contacts stay untouched.</string>
+
+    <!-- Welcome screen (Step 3) -->
+    <string name="welcome_headline">A calm second pair of eyes for your family</string>
+    <string name="welcome_promise">Warns gently when an unknown message or link looks risky. Never blocks or deletes your messages.</string>
+    <string name="welcome_create_account">Create account</string>
+    <string name="welcome_sign_in">Sign in</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_card1_title">Messages checked calmly</string>
+    <string name="welcome_card1_body">Checks unknown-sender SMS and Google Messages chats. People in your saved contacts are never checked.</string>
+    <string name="welcome_card2_title">Safer links while browsing</string>
+    <string name="welcome_card2_body">Spots lookalike bank, courier, and KYC links and warns you before you tap or pay.</string>
+    <string name="welcome_card3_title">Future call awareness</string>
+    <string name="welcome_card3_body">Designed to warn your family calmly, while leaving every message and call under your control.</string>
+
+    <!-- Sign In screen -->
+    <string name="signin_title">Welcome back</string>
+    <string name="signin_subtitle">Sign in to continue protecting your family.</string>
+    <string name="field_email_label">Email address</string>
+    <string name="field_email_helper">Use the email you registered with</string>
+    <string name="field_password_label">Password</string>
+    <string name="signin_forgot_password">Forgot password?</string>
+    <string name="signin_button">Sign in</string>
+    <string name="signin_no_account">New here? Create an account</string>
+    <string name="server_settings_button">Server settings</string>
+
+    <!-- Create Account screen -->
+    <string name="signup_title">Create your account</string>
+    <string name="signup_subtitle">Takes about a minute. You stay in control of what is shared.</string>
+    <string name="field_name_label">Your name</string>
+    <string name="field_name_helper">This name appears on your family link screen</string>
+    <string name="field_password_new_label">Create a password</string>
+    <string name="password_strength_weak">Weak — use at least 8 characters with letters and a number</string>
+    <string name="password_strength_fair">Fair — adding a symbol or mixing case makes it stronger</string>
+    <string name="password_strength_good">Strong password</string>
+    <string name="signup_privacy_title">Our privacy promise</string>
+    <string name="signup_privacy_body">Phisless only warns — it never blocks messages. Only unknown senders are checked, raw message text is never stored, and family sharing happens only with explicit consent.</string>
+    <string name="signup_under18_note">Note: Users under 18 require a parent or guardian to approve family linking.</string>
+    <string name="signup_unified_note">Your account protects this phone and also lets you invite and guard family members anytime.</string>
+    <string name="signup_button">Create account</string>
+    <string name="signup_have_account">Already have an account? Sign in</string>
+    <string name="signup_check_email_title">Check your email</string>
+    <string name="signup_check_email_body">We sent a confirmation link to your email address. Open that link first, then come back and sign in.</string>
+    <string name="signup_go_to_signin">Go to Sign in</string>
+
+    <!-- Forgot Password screen (UI only) -->
+    <string name="forgot_title">Reset your password</string>
+    <string name="forgot_subtitle">Enter your email address and we will show the reset instructions state.</string>
+    <string name="forgot_not_connected_badge">Preview only — password reset is not connected to the server yet.</string>
+    <string name="forgot_button">Send reset link</string>
+    <string name="forgot_sent_title">Check your email</string>
+    <string name="forgot_sent_body">In the live release, an account with this email receives a password reset link. (Not connected yet.)</string>
+
+    <!-- Validation & friendly errors -->
+    <string name="err_name_required">Please enter your name so your family recognizes you.</string>
+    <string name="err_email_invalid">Please enter a valid email address (for example, name@example.com).</string>
+    <string name="err_password_empty">Please enter your password.</string>
+    <string name="err_password_short">Please use at least 8 characters for your password.</string>
+    <string name="err_wrong_credentials">Email or password did not match. Please check and try again.</string>
+    <string name="err_email_confirm_still_on">Account created, but email confirmation is still enabled in Supabase Auth (turn off Confirm email in Supabase Authentication → Providers → Email to sign in immediately).</string>
+    <string name="err_no_internet">Could not connect right now. Please check your mobile data or Wi-Fi and try again.</string>
+    <string name="err_server_problem">Our server is taking a moment to respond. Please try again in a few seconds.</string>
+    <string name="err_signup_generic">Could not finish creating your account right now. Please check your details and try again.</string>
+
+    <!-- Temporary Role-Aware Landing screen -->
+    <string name="landing_signed_in_as">Signed in</string>
+    <string name="landing_unified_title">Protection &amp; family guard ready</string>
+    <string name="landing_unified_desc">Your account protects this phone from unknown-sender scams, and you can also invite or guard family members anytime.</string>
+    <string name="landing_guardian_title">Guardian setup ready</string>
+    <string name="landing_guardian_desc">You are signed in as a Family Guardian. Next, you can invite a family member or review family scam alerts.</string>
+    <string name="landing_member_title">Protection setup ready</string>
+    <string name="landing_member_desc">You are signed in for Member protection. Only unknown senders are checked, and you control permissions and family sharing.</string>
+    <string name="landing_continue_home">Open full home screen</string>
+    <string name="landing_sign_out">Sign out</string>
 </resources>

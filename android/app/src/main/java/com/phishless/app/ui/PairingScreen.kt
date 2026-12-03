@@ -53,7 +53,7 @@ fun PairingScreen(
     apiClient: ApiClient,
     onBack: () -> Unit,
 ) {
-    val isSupervisor = session.role == "supervisor"
+    var showInviteTab by remember { mutableStateOf(session.role == "supervisor") }
     val scope = rememberCoroutineScope()
 
     var links by remember { mutableStateOf<List<FamilyLinkItem>>(emptyList()) }
@@ -95,7 +95,7 @@ fun PairingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (isSupervisor) "Invite Family Member" else "Family Consent & Linking",
+                text = "Family Protection Links",
                 style = MaterialTheme.typography.headlineSmall,
             )
             OutlinedButton(onClick = onBack) {
@@ -103,9 +103,44 @@ fun PairingScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            if (showInviteTab) {
+                Button(
+                    onClick = { showInviteTab = true },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Guard Family")
+                }
+                OutlinedButton(
+                    onClick = { showInviteTab = false },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Get Guarded")
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { showInviteTab = true },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Guard Family")
+                }
+                Button(
+                    onClick = { showInviteTab = false },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Get Guarded")
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (isSupervisor) {
+        if (showInviteTab) {
             // ── SUPERVISOR: Create pairing code ──────────────────────────────
             Button(
                 onClick = {
@@ -337,7 +372,7 @@ fun PairingScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (isSupervisor) "My Family Links" else "Who Can See My Alerts",
+                text = "My Family Links",
                 style = MaterialTheme.typography.titleMedium,
             )
             OutlinedButton(onClick = { refreshLinks() }) {
@@ -355,6 +390,7 @@ fun PairingScreen(
             )
         } else {
             links.forEach { link ->
+                val linkAsSupervisor = link.myRoleInLink == "supervisor"
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -367,7 +403,8 @@ fun PairingScreen(
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            text = "Status: ${link.status.uppercase()}  |  Consent: ${link.consentType}",
+                            text = (if (linkAsSupervisor) "Guarding" else "Guarded by") +
+                                "  |  Status: ${link.status.uppercase()}  |  Consent: ${link.consentType}",
                             style = MaterialTheme.typography.bodySmall,
                         )
                         if (link.revokedAt != null) {
@@ -394,7 +431,7 @@ fun PairingScreen(
                                         }
                                         isBusy = false
                                         res.onSuccess {
-                                            statusMessage = if (isSupervisor) {
+                                            statusMessage = if (linkAsSupervisor) {
                                                 "Link revoked."
                                             } else {
                                                 "Sharing stopped immediately."
@@ -411,7 +448,7 @@ fun PairingScreen(
                                 enabled = !isBusy,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text(if (isSupervisor) "Revoke Link" else "Stop sharing")
+                                Text(if (linkAsSupervisor) "Revoke Link" else "Stop sharing")
                             }
                         }
                     }
