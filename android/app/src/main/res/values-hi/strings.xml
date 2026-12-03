@@ -83,6 +83,7 @@
     <string name="err_password_short">कृपया कम से कम 8 अक्षरों का पासवर्ड चुनें।</string>
     <string name="err_wrong_credentials">ईमेल या पासवर्ड मेल नहीं खाया। कृपया जांच कर दोबारा प्रयास करें।</string>
     <string name="err_email_confirm_still_on">खाता बन गया है, लेकिन Supabase Auth में अभी ईमेल पुष्टि चालू है (तुरंत साइन इन के लिए Supabase Authentication → Providers → Email में Confirm email बंद करें)।</string>
+    <string name="err_email_auth_disabled">सर्वर पर अभी ईमेल से खाता बनाना और साइन इन करना बंद है (Supabase Authentication → Providers → Email में Email provider चालू करें)।</string>
     <string name="err_no_internet">अभी कनेक्ट नहीं हो सका। कृपया मोबाइल डेटा या वाई-फ़ाई जांचें।</string>
     <string name="err_server_problem">सर्वर से जवाब आने में थोड़ा समय लग रहा है। कृपया कुछ सेकंड बाद दोबारा प्रयास करें।</string>
     <string name="err_signup_generic">अभी खाता नहीं बन सका। कृपया विवरण जांचें और फिर प्रयास करें।</string>

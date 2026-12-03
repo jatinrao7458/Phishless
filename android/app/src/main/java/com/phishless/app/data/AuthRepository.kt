@@ -10,6 +10,7 @@ import java.net.SocketTimeoutException
 enum class AuthErrorKind {
     WRONG_CREDENTIALS,
     EMAIL_CONFIRM_STILL_ON,
+    EMAIL_AUTH_DISABLED,
     NO_INTERNET,
     SERVER_PROBLEM,
     SIGNUP_FAILED,
@@ -116,10 +117,24 @@ class SupabaseAuthRepository(
 
         val msg = err.message.orEmpty().lowercase()
         return when {
+            "email signups are disabled" in msg ||
+                "email logins are disabled" in msg ||
+                "email_provider_disabled" in msg ||
+                "signup_disabled" in msg ->
+                AuthErrorKind.EMAIL_AUTH_DISABLED
             "confirm email is still enabled" in msg || "email not confirmed" in msg ->
                 AuthErrorKind.EMAIL_CONFIRM_STILL_ON
             "invalid login" in msg || "invalid_credentials" in msg -> AuthErrorKind.WRONG_CREDENTIALS
-            "timeout" in msg || "502" in msg || "503" in msg || "504" in msg || "500" in msg ->
+            "timeout" in msg ||
+                "timed out" in msg ||
+                "rate limit" in msg ||
+                "too many requests" in msg ||
+                "429" in msg ||
+                "database error" in msg ||
+                "502" in msg ||
+                "503" in msg ||
+                "504" in msg ||
+                "500" in msg ->
                 AuthErrorKind.SERVER_PROBLEM
             "network" in msg || "could not reach" in msg || "unable to resolve" in msg ->
                 AuthErrorKind.NO_INTERNET

@@ -30,3 +30,13 @@ android/app/google-services.json
 firebase-service-account.json
 backend/firebase-service-account.json
 android/app/google-services.json
+android/keystore/
+android/keystore.properties
+*.jks
+*.keystore
+*.apk
+android/keystore/
+android/keystore.properties
+*.jks
+*.keystore
+*.apk
