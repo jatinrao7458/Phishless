@@ -1,5 +1,6 @@
 package com.phishless.app
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,6 +22,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.phishless.app.data.ApiClient
 import com.phishless.app.data.SessionStore
+import com.phishless.app.data.SupabaseAuthRepository
 import com.phishless.app.notifications.MemberWarningNotifier
 import com.phishless.app.notifications.PhishlessFirebaseMessagingService
 import com.phishless.app.notifications.PushTokenSync
@@ -31,15 +33,27 @@ import com.phishless.app.ui.HomeScreen
 import com.phishless.app.ui.PairingScreen
 import com.phishless.app.ui.PermissionsScreen
 import com.phishless.app.ui.SettingsScreen
-import com.phishless.app.ui.SignInScreen
 import com.phishless.app.ui.SupervisorEventDetailScreen
 import com.phishless.app.ui.WarningResultScreen
+import com.phishless.app.ui.auth.AuthLandingScreen
+import com.phishless.app.ui.auth.AuthSignInScreen
+import com.phishless.app.ui.auth.CreateAccountScreen
+import com.phishless.app.ui.auth.ForgotPasswordScreen
+import com.phishless.app.ui.auth.WelcomeScreen
+import com.phishless.app.ui.components.DesignSystemPreviewScreen
+import com.phishless.app.ui.theme.AppLocaleHelper
+import com.phishless.app.ui.theme.PhishlessTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
 
     private val pendingWarning = MutableStateFlow<WarningResultPayload?>(null)
     private val pendingSupervisorPush = MutableStateFlow<SupervisorPushPayload?>(null)
+    private val pendingDesignPreview = MutableStateFlow(false)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleHelper.wrapBaseContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,8 +72,17 @@ class MainActivity : ComponentActivity() {
                     },
                 )
             }
+            val authRepository = remember {
+                SupabaseAuthRepository(
+                    sessionStore = sessionStore,
+                    apiClient = apiClient,
+                    onSessionChanged = { updated ->
+                        runOnUiThread { currentSession = updated }
+                    },
+                )
+            }
 
-            MaterialTheme {
+            PhishlessTheme {
                 Surface(
                     modifier = Modifier
                         .fillMaxSize()
@@ -68,7 +91,23 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     val warningPayload by pendingWarning.collectAsState()
                     val pushPayload by pendingSupervisorPush.collectAsState()
-                    val startDestination = if (currentSession != null) "home" else "signin"
+                    val openPreview by pendingDesignPreview.collectAsState()
+                    val startDestination = remember {
+                        when {
+                            currentSession != null -> "home"
+                            !authRepository.hasCompletedOnboarding() -> "welcome"
+                            else -> "signin"
+                        }
+                    }
+
+                    LaunchedEffect(openPreview) {
+                        if (openPreview) {
+                            pendingDesignPreview.value = false
+                            navController.navigate("design_preview") {
+                                launchSingleTop = true
+                            }
+                        }
+                    }
 
                     LaunchedEffect(currentSession?.userId) {
                         val active = currentSession
@@ -86,7 +125,7 @@ class MainActivity : ComponentActivity() {
                     }
 
                     LaunchedEffect(pushPayload, currentSession?.userId) {
-                        if (pushPayload != null && currentSession?.role == "supervisor") {
+                        if (pushPayload != null && currentSession != null) {
                             navController.navigate("supervisor_event_detail") {
                                 launchSingleTop = true
                             }
@@ -97,18 +136,109 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         startDestination = startDestination,
                     ) {
-                        composable("signin") {
-                            SignInScreen(
-                                sessionStore = sessionStore,
-                                apiClient = apiClient,
-                                onSignedIn = { saved ->
-                                    currentSession = saved
-                                    PushTokenSync.syncIfSupervisor(applicationContext, saved)
-                                    navController.navigate("home") {
-                                        popUpTo("signin") { inclusive = true }
+                        composable("welcome") {
+                            val currentLang = AppLocaleHelper.currentLanguageTag(this@MainActivity)
+                            WelcomeScreen(
+                                onCreateAccount = {
+                                    authRepository.markOnboardingCompleted()
+                                    navController.navigate("signup")
+                                },
+                                onSignIn = {
+                                    authRepository.markOnboardingCompleted()
+                                    navController.navigate("signin")
+                                },
+                                onSkipIntro = {
+                                    authRepository.markOnboardingCompleted()
+                                    navController.navigate("signin") {
+                                        popUpTo("welcome") { inclusive = true }
                                     }
                                 },
+                                currentLangTag = currentLang,
+                                onToggleLanguage = {
+                                    val nextTag = if (currentLang == "hi") "en" else "hi"
+                                    AppLocaleHelper.setAppLanguage(this@MainActivity, nextTag)
+                                },
+                            )
+                        }
+
+                        composable("signin") {
+                            val currentLang = AppLocaleHelper.currentLanguageTag(this@MainActivity)
+                            AuthSignInScreen(
+                                authRepository = authRepository,
+                                onSignedIn = { saved ->
+                                    PushTokenSync.syncIfSupervisor(applicationContext, saved)
+                                    navController.navigate("landing") {
+                                        popUpTo(0) { inclusive = true }
+                                    }
+                                },
+                                onNavigateCreateAccount = { navController.navigate("signup") },
+                                onNavigateForgotPassword = { navController.navigate("forgot_password") },
                                 onOpenSettings = { navController.navigate("settings") },
+                                onBack = if (navController.previousBackStackEntry != null) {
+                                    { navController.popBackStack() }
+                                } else {
+                                    null
+                                },
+                                currentLangTag = currentLang,
+                                onToggleLanguage = {
+                                    val nextTag = if (currentLang == "hi") "en" else "hi"
+                                    AppLocaleHelper.setAppLanguage(this@MainActivity, nextTag)
+                                },
+                            )
+                        }
+
+                        composable("signup") {
+                            CreateAccountScreen(
+                                authRepository = authRepository,
+                                onSignedIn = { saved ->
+                                    PushTokenSync.syncIfSupervisor(applicationContext, saved)
+                                    navController.navigate("landing") {
+                                        popUpTo(0) { inclusive = true }
+                                    }
+                                },
+                                onNavigateSignIn = {
+                                    navController.navigate("signin") {
+                                        popUpTo("signup") { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+
+                        composable("forgot_password") {
+                            ForgotPasswordScreen(
+                                onBackToSignIn = { navController.popBackStack() },
+                            )
+                        }
+
+                        composable("landing") {
+                            val active = currentSession
+                            if (active == null) {
+                                navController.navigate("signin") {
+                                    popUpTo(0) { inclusive = true }
+                                }
+                            } else {
+                                AuthLandingScreen(
+                                    session = active,
+                                    onContinueHome = {
+                                        navController.navigate("home") {
+                                            popUpTo("landing") { inclusive = true }
+                                        }
+                                    },
+                                    onSignOut = {
+                                        authRepository.signOut(applicationContext, active)
+                                        navController.navigate("signin") {
+                                            popUpTo(0) { inclusive = true }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+
+                        composable("design_preview") {
+                            DesignSystemPreviewScreen(
+                                onBack = { navController.popBackStack() },
                             )
                         }
 
@@ -127,11 +257,9 @@ class MainActivity : ComponentActivity() {
                                     onOpenPermissions = { navController.navigate("permissions") },
                                     onOpenSettings = { navController.navigate("settings") },
                                     onSignOut = {
-                                        PushTokenSync.unregisterCurrentToken(applicationContext, active)
-                                        sessionStore.clearSession()
-                                        currentSession = null
+                                        authRepository.signOut(applicationContext, active)
                                         navController.navigate("signin") {
-                                            popUpTo("home") { inclusive = true }
+                                            popUpTo(0) { inclusive = true }
                                         }
                                     },
                                 )
@@ -235,6 +363,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra("open_design_preview", false) == true) {
+            pendingDesignPreview.value = true
+            return
+        }
         val warning = MemberWarningNotifier.extractPayload(intent)
         if (warning != null) {
             pendingWarning.value = warning

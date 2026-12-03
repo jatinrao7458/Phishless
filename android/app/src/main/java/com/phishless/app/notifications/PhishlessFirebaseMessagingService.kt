@@ -39,23 +39,18 @@ class PhishlessFirebaseMessagingService : FirebaseMessagingService() {
             val store = SessionStore(appContext)
             store.saveFcmToken(token)
             val session = store.getSession() ?: return@execute
-            if (session.role == "supervisor") {
-                ApiClient().registerDeviceToken(
-                    accessToken = session.accessToken,
-                    backendUrl = store.getActiveBackendUrl(),
-                    fcmToken = token,
-                )
-            }
+            ApiClient(store).registerDeviceToken(
+                accessToken = session.accessToken,
+                backendUrl = store.getActiveBackendUrl(),
+                fcmToken = token,
+            )
         }
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
         val store = SessionStore(applicationContext)
-        val session = store.getSession()
-        if (session == null || session.role != "supervisor") {
-            return
-        }
+        val session = store.getSession() ?: return
 
         val data = remoteMessage.data
         val eventId = data["event_id"] ?: return

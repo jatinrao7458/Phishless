@@ -19,8 +19,9 @@ This guide explains how to start the FastAPI backend, connect your Android phone
 
 ---
 
-## 2. Start the FastAPI Backend
-Open PowerShell in `d:\Phisless\backend` and start Uvicorn:
+## 2. Backend Server (Live Cloud + Local Dev)
+- **Live deployed Render URL:** `https://phishless.onrender.com` (Android builds default to this HTTPS endpoint and work on mobile data or any Wi-Fi without a laptop).
+- **Optional local dev server:** Open PowerShell in `d:\Phisless\backend` and start Uvicorn:
 
 ```powershell
 ..\.venv\Scripts\python.exe -m uvicorn api:app --host 0.0.0.0 --port 8000

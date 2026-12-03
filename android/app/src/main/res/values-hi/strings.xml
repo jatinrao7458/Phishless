@@ -1,0 +1,100 @@
+<resources>
+    <string name="notification_listener_label">फिशलेस स्कैम जांच (केवल संदेश)</string>
+
+    <!-- Brand & shared UI -->
+    <string name="app_tagline">परिवार के लिए शांत स्कैम सुरक्षा — केवल सावधान करता है, कभी संदेश नहीं रोकता।</string>
+    <string name="cd_brand_logo">फिशलेस परिवार सुरक्षा चिह्न</string>
+    <string name="cd_back">पीछे जाएं</string>
+    <string name="cd_show_password">पासवर्ड दिखाएं</string>
+    <string name="cd_hide_password">पासवर्ड छिपाएं</string>
+    <string name="loading_please_wait">कृपया प्रतीक्षा करें…</string>
+    <string name="lang_english">English</string>
+    <string name="lang_hindi">हिन्दी (Hindi)</string>
+    <string name="language_label">पसंदीदा भाषा</string>
+
+    <!-- Verdict badges -->
+    <string name="verdict_safe">सुरक्षित (Safe)</string>
+    <string name="verdict_suspicious">संदिग्ध (Suspicious)</string>
+    <string name="verdict_scam">संभावित धोखाधड़ी (Likely scam)</string>
+
+    <!-- Role selection cards -->
+    <string name="role_section_title">आप इस फ़ोन का उपयोग कैसे करेंगे?</string>
+    <string name="role_guardian_title">मैं अपने परिवार की सुरक्षा करना चाहता/चाहती हूँ</string>
+    <string name="role_guardian_desc">जब जुड़े हुए परिवार के सदस्य को जोखिम भरा संदेश मिले तो अलर्ट पाएं।</string>
+    <string name="role_member_title">मुझे सुरक्षा चाहिए</string>
+    <string name="role_member_desc">अनजान नंबरों के संदेश पर शांत चेतावनी पाएं। सेव किए गए कॉन्टैक्ट्स कभी नहीं जांचे जाते।</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_headline">आपके परिवार के लिए एक शांत सुरक्षा साथी</string>
+    <string name="welcome_promise">जब किसी अनजान संदेश या लिंक में खतरा दिखे, तो यह आपको प्यार से सावधान करता है। कोई भी संदेश कभी रोका या हटाया नहीं जाता।</string>
+    <string name="welcome_create_account">नया खाता बनाएं</string>
+    <string name="welcome_sign_in">साइन इन करें</string>
+    <string name="welcome_skip">छोड़ें</string>
+    <string name="welcome_next">आगे बढ़ें</string>
+    <string name="welcome_card1_title">संदेशों की शांत जांच</string>
+    <string name="welcome_card1_body">केवल अनजान नंबरों के एसएमएस और गूगल मैसेज चैट जांचता है। आपके सेव किए गए कॉन्टैक्ट्स कभी नहीं देखे जाते।</string>
+    <string name="welcome_card2_title">ब्राउज़िंग में सुरक्षित लिंक</string>
+    <string name="welcome_card2_body">नकली बैंक, कूरियर और केवाईसी लिंक को पहचानकर क्लिक करने से पहले सावधान करता है।</string>
+    <string name="welcome_card3_title">आने वाली कॉल की समझ</string>
+    <string name="welcome_card3_body">परिवार को शांत तरीके से सावधान रखने के लिए बनाया गया है — हर संदेश और कॉल पर आपका पूरा नियंत्रण रहता है।</string>
+
+    <!-- Sign In screen -->
+    <string name="signin_title">वापसी पर स्वागत है</string>
+    <string name="signin_subtitle">अपने परिवार की सुरक्षा जारी रखने के लिए साइन इन करें।</string>
+    <string name="field_email_label">ईमेल पता</string>
+    <string name="field_email_helper">पंजीकरण वाला ईमेल पता लिखें</string>
+    <string name="field_password_label">पासवर्ड</string>
+    <string name="signin_forgot_password">पासवर्ड भूल गए?</string>
+    <string name="signin_button">साइन इन करें</string>
+    <string name="signin_no_account">नए उपयोगकर्ता हैं? नया खाता बनाएं</string>
+    <string name="server_settings_button">सर्वर सेटिंग्स</string>
+
+    <!-- Create Account screen -->
+    <string name="signup_title">अपना खाता बनाएं</string>
+    <string name="signup_subtitle">लगभग एक मिनट लगेगा। क्या साझा करना है, इसका नियंत्रण आपके पास रहेगा।</string>
+    <string name="field_name_label">आपका नाम</string>
+    <string name="field_name_helper">यह नाम आपके परिवार लिंक स्क्रीन पर दिखेगा</string>
+    <string name="field_password_new_label">पासवर्ड बनाएं</string>
+    <string name="password_strength_weak">कमज़ोर — कम से कम 8 अक्षर, अक्षर और अंक शामिल करें</string>
+    <string name="password_strength_fair">ठीक है — प्रतीक या बड़े-छोटे अक्षर जोड़ने से और मज़बूत होगा</string>
+    <string name="password_strength_good">मज़बूत पासवर्ड</string>
+    <string name="signup_privacy_title">हमारा गोपनीयता वादा</string>
+    <string name="signup_privacy_body">फिशलेस केवल सावधान करता है — कोई संदेश नहीं रोकता। केवल अनजान नंबर जांचे जाते हैं, संदेश का टेक्स्ट कभी सेव नहीं होता, और परिवार से साझा केवल आपकी सहमति से होता है।</string>
+    <string name="signup_under18_note">ध्यान दें: 18 वर्ष से कम उम्र के उपयोगकर्ताओं को परिवार लिंक करने के लिए माता-पिता या अभिभावक की अनुमति चाहिए।</string>
+    <string name="signup_unified_note">आपका खाता इस फ़ोन की सुरक्षा करता है और आप चाहें तो परिवार के अन्य सदस्यों को भी जोड़कर उनकी रक्षा कर सकते हैं।</string>
+    <string name="signup_button">खाता बनाएं</string>
+    <string name="signup_have_account">पहले से खाता है? साइन इन करें</string>
+    <string name="signup_check_email_title">अपना ईमेल जांचें</string>
+    <string name="signup_check_email_body">हमने आपके ईमेल पर एक पुष्टि लिंक भेजा है। पहले उसे खोलें, फिर वापस आकर साइन इन करें।</string>
+    <string name="signup_go_to_signin">साइन इन पर जाएं</string>
+
+    <!-- Forgot Password screen -->
+    <string name="forgot_title">पासवर्ड रीसेट करें</string>
+    <string name="forgot_subtitle">अपना ईमेल लिखें — आगे रीसेट निर्देश दिखाए जाएंगे।</string>
+    <string name="forgot_not_connected_badge">केवल पूर्वावलोकन — पासवर्ड रीसेट अभी सर्वर से जुड़ा नहीं है।</string>
+    <string name="forgot_button">रीसेट लिंक भेजें</string>
+    <string name="forgot_sent_title">अपना ईमेल जांचें</string>
+    <string name="forgot_sent_body">लाइव संस्करण में इस ईमेल वाले खाते पर रीसेट लिंक भेजा जाएगा। (अभी जुड़ा नहीं है।)</string>
+
+    <!-- Validation & friendly errors -->
+    <string name="err_name_required">कृपया अपना नाम लिखें ताकि परिवार आपको पहचान सके।</string>
+    <string name="err_email_invalid">कृपया सही ईमेल पता लिखें (जैसे name@example.com)।</string>
+    <string name="err_password_empty">कृपया अपना पासवर्ड लिखें।</string>
+    <string name="err_password_short">कृपया कम से कम 8 अक्षरों का पासवर्ड चुनें।</string>
+    <string name="err_wrong_credentials">ईमेल या पासवर्ड मेल नहीं खाया। कृपया जांच कर दोबारा प्रयास करें।</string>
+    <string name="err_email_confirm_still_on">खाता बन गया है, लेकिन Supabase Auth में अभी ईमेल पुष्टि चालू है (तुरंत साइन इन के लिए Supabase Authentication → Providers → Email में Confirm email बंद करें)।</string>
+    <string name="err_no_internet">अभी कनेक्ट नहीं हो सका। कृपया मोबाइल डेटा या वाई-फ़ाई जांचें।</string>
+    <string name="err_server_problem">सर्वर से जवाब आने में थोड़ा समय लग रहा है। कृपया कुछ सेकंड बाद दोबारा प्रयास करें।</string>
+    <string name="err_signup_generic">अभी खाता नहीं बन सका। कृपया विवरण जांचें और फिर प्रयास करें।</string>
+
+    <!-- Temporary Role-Aware Landing screen -->
+    <string name="landing_signed_in_as">साइन इन हो गया</string>
+    <string name="landing_unified_title">सुरक्षा और परिवार देखभाल तैयार है</string>
+    <string name="landing_unified_desc">आपका खाता इस फ़ोन को अनजान स्कैम से बचाता है, और आप कभी भी परिवार के सदस्यों को जोड़कर उनकी रक्षा कर सकते हैं।</string>
+    <string name="landing_guardian_title">अभिभावक सेटअप तैयार है</string>
+    <string name="landing_guardian_desc">आप परिवार अभिभावक के रूप में साइन इन हैं। आगे आप परिवार के सदस्य को आमंत्रित कर सकते हैं या अलर्ट देख सकते हैं।</string>
+    <string name="landing_member_title">सुरक्षा सेटअप तैयार है</string>
+    <string name="landing_member_desc">आप सदस्य सुरक्षा के लिए साइन इन हैं। केवल अनजान संदेश जांचे जाते हैं और अनुमतियाँ आपके नियंत्रण में हैं।</string>
+    <string name="landing_continue_home">पूरी होम स्क्रीन खोलें</string>
+    <string name="landing_sign_out">साइन आउट</string>
+</resources>

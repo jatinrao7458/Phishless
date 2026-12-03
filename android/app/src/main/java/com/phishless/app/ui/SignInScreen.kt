@@ -37,6 +37,7 @@ fun SignInScreen(
     apiClient: ApiClient,
     onSignedIn: (UserSession) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenDesignPreview: (() -> Unit)? = null,
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -130,6 +131,16 @@ fun SignInScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text("Server Settings ($currentBackendUrl)")
+        }
+
+        if (onOpenDesignPreview != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            OutlinedButton(
+                onClick = onOpenDesignPreview,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Preview Design System (Step 2)")
+            }
         }
     }
 }

@@ -22,7 +22,7 @@ data class UserSession(
 )
 
 enum class BackendMode(val label: String) {
-    WIFI("Wi-Fi IP"),
+    WIFI("Cloud / Custom Server URL"),
     ADB_REVERSE("USB adb reverse (localhost)"),
 }
 
@@ -33,6 +33,20 @@ enum class BackendMode(val label: String) {
 class SessionStore(context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    init {
+        // One-time migration so existing test phones automatically switch from old local dev URLs
+        // to the live Render backend on update, while still allowing local overrides in Settings.
+        if (!prefs.getBoolean(KEY_MIGRATED_CLOUD_V1, false) &&
+            BuildConfig.DEFAULT_WIFI_URL.startsWith("https://")
+        ) {
+            prefs.edit()
+                .putString(KEY_BACKEND_MODE, BackendMode.WIFI.name)
+                .putString(KEY_WIFI_URL, BuildConfig.DEFAULT_WIFI_URL.trimEnd('/'))
+                .putBoolean(KEY_MIGRATED_CLOUD_V1, true)
+                .apply()
+        }
+    }
 
     fun saveSession(session: UserSession) {
         prefs.edit()
@@ -111,6 +125,13 @@ class SessionStore(context: Context) {
         return decrypt(enc)
     }
 
+    fun hasCompletedOnboarding(): Boolean =
+        prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+
+    fun markOnboardingCompleted() {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+    }
+
     private fun getOrCreateKey(): SecretKey {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
         val existing = ks.getKey(KEY_ALIAS, null) as? SecretKey
@@ -167,5 +188,7 @@ class SessionStore(context: Context) {
         private const val KEY_BACKEND_MODE = "backend_mode"
         private const val KEY_WIFI_URL = "wifi_url"
         private const val KEY_FCM_TOKEN = "enc_fcm_token"
+        private const val KEY_MIGRATED_CLOUD_V1 = "migrated_cloud_render_v1"
+        private const val KEY_ONBOARDING_DONE = "onboarding_completed_v1"
     }
 }

@@ -151,15 +151,17 @@ def main() -> None:
         assert r_reuse_m1.status_code == 400 and r_reuse_m2.status_code == 400
         print("TEST 3 PASS: Used code cannot be reused by Member 1 or Member 2.")
 
-        # ── TEST 5: Role enforcement (supervisor accept, member create) ───────
+        # ── TEST 5: Unified user model (any user can invite & accept codes) ───
+        r_mem_create = client.post("/pairing/code", headers=_auth_header(tok_m1))
+        assert r_mem_create.status_code == 200, r_mem_create.text
+        code_from_m1 = r_mem_create.json()["code"]
         r_sup_acc = client.post(
             "/pairing/accept",
-            json={"code": code1, "agreed": True},
+            json={"code": code_from_m1, "agreed": True},
             headers=_auth_header(tok_a),
         )
-        r_mem_create = client.post("/pairing/code", headers=_auth_header(tok_m1))
-        assert r_sup_acc.status_code == 403 and r_mem_create.status_code == 403
-        print("TEST 5 PASS: Supervisor blocked from accepting (403); Member blocked from creating (403).")
+        assert r_sup_acc.status_code == 200, r_sup_acc.text
+        print("TEST 5 PASS: Unified accounts can both invite (create code) and accept another user's code.")
 
         # ── TEST 7: Self-linking and duplicate links are rejected ─────────────
         # 7a. Duplicate active link (Sup A creates new code, Member 1 tries to accept)

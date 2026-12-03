@@ -102,7 +102,7 @@ fun EventsListScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = if (isSupervisor) "Family Alerts" else "My Alert History",
+                text = "Family & My Alerts",
                 style = MaterialTheme.typography.headlineSmall,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -186,11 +186,7 @@ fun EventsListScreen(
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
-                                        text = if (isSupervisor) {
-                                            "No alerts from linked family members yet."
-                                        } else {
-                                            "No flagged messages recorded."
-                                        },
+                                        text = "No flagged messages or family alerts yet.",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -221,9 +217,10 @@ fun EventsListScreen(
                         }
 
                         items(events, key = { it.id }) { item ->
+                            val isGuardedMember = item.memberId != session.userId
                             EventCard(
                                 item = item,
-                                isSupervisor = isSupervisor,
+                                isGuardedMember = isGuardedMember,
                                 preferredLanguage = session.preferredLanguage,
                                 isBusy = busyEventId == item.id,
                                 onMarkSafe = {
@@ -271,7 +268,7 @@ fun EventsListScreen(
 @Composable
 private fun EventCard(
     item: EventItem,
-    isSupervisor: Boolean,
+    isGuardedMember: Boolean,
     preferredLanguage: String,
     isBusy: Boolean,
     onMarkSafe: () -> Unit,
@@ -322,9 +319,15 @@ private fun EventCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            if (isSupervisor && item.memberName.isNotBlank()) {
+            if (isGuardedMember && item.memberName.isNotBlank()) {
                 Text(
                     text = "Member: ${item.memberName}  •  ${item.kind.uppercase()}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            } else {
+                Text(
+                    text = "My phone  •  ${item.kind.uppercase()}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                 )
@@ -365,7 +368,7 @@ private fun EventCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            if (isSupervisor) {
+            if (isGuardedMember) {
                 if (item.verdict != "safe") {
                     OutlinedButton(
                         onClick = onMarkSafe,

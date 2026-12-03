@@ -91,11 +91,14 @@ def main() -> None:
         assert c.delete(f"/events/{uids['mem_1']}").status_code == 401
         print("[1/7 PASS] Auth errors: missing and invalid tokens return 401.")
 
-        # ── 2. Role errors (403) ─────────────────────────────────────────────
-        assert c.post("/analyze", json={"message": "hello"}, headers=_hdr(tok_a)).status_code == 403
-        assert c.post(f"/events/{uids['mem_1']}/mark-safe", headers=_hdr(tok_m1)).status_code == 403
-        assert c.delete(f"/events/{uids['mem_1']}", headers=_hdr(tok_a)).status_code == 403
-        print("[2/7 PASS] Role errors: supervisor blocked from /analyze & delete; member blocked from mark-safe (403).")
+        # ── 2. Unified /analyze + strict per-link authorization ──────────────
+        r_any = c.post(
+            "/analyze",
+            json={"message": "Your OTP is 123456. Never share it.", "kind": "sms"},
+            headers=_hdr(tok_a),
+        )
+        assert r_any.status_code == 200, r_any.text
+        print("[2/7 PASS] Unified user model: any signed-in user can protect their own phone via /analyze.")
 
         # ── 3. Event saved without message text, raw phone, or URL ───────────
         scam_msg = "Dear Customer, your SBI KYC has expired. Update at http://sbi-kyc-update.xyz/user?ref=secret"
