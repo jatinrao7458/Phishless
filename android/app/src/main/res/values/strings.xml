@@ -1,11 +1,11 @@
 <resources>
     <!-- Change the working app name in this single place -->
-    <string name="app_name" translatable="false">Phisless</string>
-    <string name="notification_listener_label">Phisless Scam Check (Messages Only)</string>
+    <string name="app_name" translatable="false">PhishLess</string>
+    <string name="notification_listener_label">PhishLess Scam Check (Messages Only)</string>
 
     <!-- Brand & shared UI -->
     <string name="app_tagline">Calm family protection against scam messages — warns gently, never blocks.</string>
-    <string name="cd_brand_logo">Phisless family protection shield</string>
+    <string name="cd_brand_logo">PhishLess family protection shield</string>
     <string name="cd_back">Back</string>
     <string name="cd_show_password">Show password</string>
     <string name="cd_hide_password">Hide password</string>
@@ -61,7 +61,7 @@
     <string name="password_strength_fair">Fair — adding a symbol or mixing case makes it stronger</string>
     <string name="password_strength_good">Strong password</string>
     <string name="signup_privacy_title">Our privacy promise</string>
-    <string name="signup_privacy_body">Phisless only warns — it never blocks messages. Only unknown senders are checked, raw message text is never stored, and family sharing happens only with explicit consent.</string>
+    <string name="signup_privacy_body">PhishLess only warns — it never blocks messages. Only unknown senders are checked, raw message text is never stored, and family sharing happens only with explicit consent.</string>
     <string name="signup_under18_note">Note: Users under 18 require a parent or guardian to approve family linking.</string>
     <string name="signup_unified_note">Your account protects this phone and also lets you invite and guard family members anytime.</string>
     <string name="signup_button">Create account</string>

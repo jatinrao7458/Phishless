@@ -191,7 +191,7 @@ def run_live_check(base_url: str, timeout_budget_sec: int = 60) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify Phisless backend health and API contracts.")
+    parser = argparse.ArgumentParser(description="Verify PhishLess backend health and API contracts.")
     parser.add_argument(
         "--live-url",
         default="",

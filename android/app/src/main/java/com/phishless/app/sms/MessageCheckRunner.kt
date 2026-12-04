@@ -43,13 +43,23 @@ object MessageCheckRunner {
 
         if (!hasContactsPerm) {
             Log.i(TAG, "$sourceLabel skipped: contacts permission not granted yet.")
-            ProtectionStatus.record("Skipped $sourceLabel: grant Contacts permission so saved contacts stay private.")
+            ProtectionStatus.record(
+                summary = "Skipped $sourceLabel: grant Contacts permission so saved contacts stay private.",
+                sourceLabel = sourceLabel,
+                senderLabel = senderOrTitle,
+                summaryHi = "संपर्क अनुमति न होने के कारण जांच छोड़ी गई।",
+            )
             return
         }
 
         if (ContactChecker.isSavedContactTitleOrNumber(context, senderOrTitle)) {
             Log.i(TAG, "$sourceLabel ignored: sender is a saved contact.")
-            ProtectionStatus.record("Ignored $sourceLabel from saved contact (never analyzed).")
+            ProtectionStatus.record(
+                summary = "Ignored $sourceLabel from saved contact (never analyzed).",
+                sourceLabel = sourceLabel,
+                senderLabel = "Saved contact",
+                summaryHi = "सहेजे गए संपर्क का संदेश अनदेखा किया गया (जांचा नहीं गया)।",
+            )
             return
         }
 
@@ -71,8 +81,14 @@ object MessageCheckRunner {
 
         analyzeResult.onSuccess { verdict ->
             Log.i(TAG, "Unknown-sender $sourceLabel analyzed: verdict=${verdict.verdict}")
-            ProtectionStatus.record(
-                "Analyzed unknown-sender $sourceLabel -> verdict=${verdict.verdict.uppercase()} (${verdict.confidence}%)"
+            ProtectionStatus.recordAnalysis(
+                sourceLabel = sourceLabel,
+                senderOrTitle = senderOrTitle,
+                verdict = verdict.verdict,
+                confidence = verdict.confidence,
+                explanationEn = verdict.explanationEn,
+                explanationHi = verdict.explanationHi,
+                advice = verdict.advice,
             )
             val normalizedVerdict = verdict.verdict.lowercase()
             if (normalizedVerdict == "suspicious" || normalizedVerdict == "scam") {
@@ -112,7 +128,12 @@ object MessageCheckRunner {
             }
         }.onFailure { err ->
             Log.w(TAG, "Unknown-sender $sourceLabel skipped (${err.javaClass.simpleName})")
-            ProtectionStatus.record("Skipped $sourceLabel check (offline or server unavailable).")
+            ProtectionStatus.record(
+                summary = "Skipped $sourceLabel check (offline or server unavailable).",
+                sourceLabel = sourceLabel,
+                senderLabel = senderOrTitle,
+                summaryHi = "इंटरनेट या सर्वर उपलब्ध न होने से जांच नहीं हो सकी।",
+            )
         }
     }
 }

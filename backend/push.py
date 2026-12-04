@@ -161,7 +161,7 @@ def notify_linked_supervisors(
         safe_name = (member_name or "").strip() or "Family Member"
         scam_type = str(analysis.get("scam_type") or "").strip()
         scam_label = scam_type if scam_type and scam_type.lower() != "none" else "potential scam"
-        title = f"Phishless Alert: {safe_name}"
+        title = f"PhishLess Alert: {safe_name}"
         body = f"Likely {scam_label} ({verdict}) — tap to review."
 
         sent = 0

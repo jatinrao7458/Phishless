@@ -58,7 +58,7 @@ class PhishlessFirebaseMessagingService : FirebaseMessagingService() {
         val verdict = data["verdict"] ?: "suspicious"
         val scamType = data["scam_type"]?.ifBlank { null }
 
-        val title = remoteMessage.notification?.title ?: "Phishless Alert: $memberName"
+        val title = remoteMessage.notification?.title ?: "PhishLess Alert: $memberName"
         val body = remoteMessage.notification?.body
             ?: "Likely ${scamType ?: "potential scam"} ($verdict) — tap to review."
 

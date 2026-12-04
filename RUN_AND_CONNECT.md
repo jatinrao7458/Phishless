@@ -1,4 +1,4 @@
-# How to Connect and Run Phishless (Backend + Android)
+# How to Connect and Run PhishLess (Backend + Android)
 
 This guide explains how to start the FastAPI backend, connect your Android phone (via USB `adb reverse` or Wi-Fi), build/install the app, and run the whole setup together.
 
@@ -48,7 +48,7 @@ Works even when college/office Wi-Fi blocks phone-to-laptop traffic.
    ```powershell
    & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8000 tcp:8000
    ```
-4. In the Phishless app → **Server Settings**, select **USB adb reverse (localhost)** (`http://127.0.0.1:8000`), tap **Save**, and tap **Test /health**.
+4. In the PhishLess app → **Server Settings**, select **USB adb reverse (localhost)** (`http://127.0.0.1:8000`), tap **Save**, and tap **Test /health**.
 
 ### Option B: Same Wi-Fi / Mobile Hotspot
 1. Connect both your laptop and phone to the **same Wi-Fi** (or your phone's mobile hotspot).
@@ -58,7 +58,7 @@ Works even when college/office Wi-Fi blocks phone-to-laptop traffic.
    ```
    Look under **Wireless LAN adapter Wi-Fi → IPv4 Address** (for example `10.70.15.236`).
 3. If Windows Defender Firewall asks to allow Python on the network, allow it (or open TCP port `8000` inbound).
-4. In the Phishless app → **Server Settings**, select **Wi-Fi IP**, enter `http://<YOUR_WIFI_IP>:8000`, tap **Save**, and tap **Test /health**.
+4. In the PhishLess app → **Server Settings**, select **Wi-Fi IP**, enter `http://<YOUR_WIFI_IP>:8000`, tap **Save**, and tap **Test /health**.
 
 ---
 
@@ -77,14 +77,14 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 ## 5. Phone Reliability Settings (POCO M6 Pro 5G / Xiaomi HyperOS 2.0 / Android 15)
 For SMS and Google Messages RCS detection to keep working when the app is closed:
-1. Inside the Phishless app (signed in as Member), tap **Set Up SMS, Contacts & RCS Access** and approve **SMS**, **Contacts**, and **Notifications**.
+1. Inside the PhishLess app (signed in as Member), tap **Set Up SMS, Contacts & RCS Access** and approve **SMS**, **Contacts**, and **Notifications**.
 2. To enable **RCS / Chat Alerts (Notification Access)**:
-   - Tap **I Understand — Open Notification Access** and try turning ON **Phishless**.
-   - On Android 15 sideloaded builds, if Android blocks it with *"Restricted setting"*: tap **Open Phishless App Info** → tap **`⋮` (top right)** → **Allow restricted settings** (confirm PIN/fingerprint), then go back to **Notification Access** and turn ON **Phishless**.
-3. Check **Battery** in App Info (or **Settings → Battery**): set Phishless to **Unrestricted / No restrictions** if available on your build.
+   - Tap **I Understand — Open Notification Access** and try turning ON **PhishLess**.
+   - On Android 15 sideloaded builds, if Android blocks it with *"Restricted setting"*: tap **Open PhishLess App Info** → tap **`⋮` (top right)** → **Allow restricted settings** (confirm PIN/fingerprint), then go back to **Notification Access** and turn ON **PhishLess**.
+3. Check **Battery** in App Info (or **Settings → Battery**): set PhishLess to **Unrestricted / No restrictions** if available on your build.
 4. **Known limit:** RCS/chat notifications only fire when a notification pops up (they do not trigger if the chat is already open on screen or muted). Cellular SMS still triggers normally.
 5. **Member Warnings:** Suspicious/scam detections show a local notification in your profile language (English or Hindi) with cautious wording; tapping it opens the Result screen with reasons and cybercrime reporting shortcuts (`1930` / `cybercrime.gov.in`). Genuine OTPs and safe messages do not trigger warning notifications.
-6. **Supervisor Alerts & Event History:** Actively linked supervisors receive instant Firebase push notifications (`Phishless Alert: <Member Name>`) and can view/filter/pull-to-refresh alerts or tap **Mark as Safe** under **View Family Alerts** (members can view and delete their own under **My Alert History**).
+6. **Supervisor Alerts & Event History:** Actively linked supervisors receive instant Firebase push notifications (`PhishLess Alert: <Member Name>`) and can view/filter/pull-to-refresh alerts or tap **Mark as Safe** under **View Family Alerts** (members can view and delete their own under **My Alert History**).
 
 ---
 
@@ -125,7 +125,7 @@ Re-run this checklist anytime after code, phone, or backend changes:
    - Member previews clear consent summary (`What is shared` vs `What is NOT shared`) and agrees (`POST /pairing/accept`).
    - Revoking the link stops supervisor alert access and push delivery immediately.
 8. **Family Alerts & Guardian Review:**
-   - Scam SMS/RCS on Member phone raises Member warning notification (with `1930` & `cybercrime.gov.in`) **and** Firebase push (`Phishless Alert: <Member Name>`) on Supervisor phone.
+   - Scam SMS/RCS on Member phone raises Member warning notification (with `1930` & `cybercrime.gov.in`) **and** Firebase push (`PhishLess Alert: <Member Name>`) on Supervisor phone.
    - Supervisor opens **View Family Alerts**, filters verdicts, pulls to refresh, taps **Mark as Safe** → Member sees `"Marked safe by guardian"` under **My Alert History** and can delete their own alert.
 9. **Offline / Expired Token Quiet Failure:** Put phone in Airplane mode or turn off backend → messaging stays completely uninterrupted; once expired past 1 hour, `ApiClient` silently refreshes the Supabase token on next call.
 10. **Privacy Audit (DB & Logs):**
@@ -154,7 +154,7 @@ Re-run this checklist anytime after UI, service, or permission changes:
 1. **Permission Grant & Revoke Reaction:**
    - Start with `"Display over other apps"` OFF → verify Home shows `OFF — falling back to normal notifications` and Permissions Card **5** explains what the overlay shows, what it never does, and that it can be turned off anytime.
    - Grant via **I Understand — Open Overlay Settings** → confirm Home & Permissions switch immediately to `ACTIVE`.
-   - Revoke in Settings (or `adb shell cmd appops set com.phishless.app SYSTEM_ALERT_WINDOW ignore`) → confirm Phishless switches immediately back to `OFF`.
+   - Revoke in Settings (or `adb shell cmd appops set com.phishless.app SYSTEM_ALERT_WINDOW ignore`) → confirm PhishLess switches immediately back to `OFF`.
 2. **Overlay for `scam` and `suspicious`:**
    - Tap **Test Scam** (or receive scam SMS/RCS) → crimson shield + `!` icon + `"Likely scam"`, one plain reason, next step, `1930` helpline mention, **`Why?`** (red flags + link to Result screen), **`Report`** (`cybercrime.gov.in`), **`Dismiss`**.
    - Tap **Test Suspicious** → amber shield + `?` icon + `"Suspicious"` (never relies on colour alone).
@@ -171,9 +171,9 @@ Re-run this checklist anytime after UI, service, or permission changes:
 7. **Tap-Through to Underlying App:**
    - Open Chrome or WhatsApp while the overlay card or bubble is visible → tap and type in Chrome/WhatsApp outside the overlay card; confirm taps, scrolling, keyboard, and Back button work normally without focus stealing.
 8. **Notification Fallback When Overlay Permission Is Off:**
-   - Turn `"Display over other apps"` OFF → send a scam SMS from an unknown number → verify no overlay appears, while the normal Phishless warning notification still arrives.
+   - Turn `"Display over other apps"` OFF → send a scam SMS from an unknown number → verify no overlay appears, while the normal PhishLess warning notification still arrives.
 9. **Closed-App Behavior & Dual-Path Single Overlay:**
-   - Swipe Phishless closed from Recents → send a fake KYC scam SMS with RCS off (SMS path) and another with RCS on (Notification Listener path) → verify single overlay appears over Home/WhatsApp without duplicating alerts (`MessageDeduplicator` + `PhishlessOverlayService`).
+   - Swipe PhishLess closed from Recents → send a fake KYC scam SMS with RCS off (SMS path) and another with RCS on (Notification Listener path) → verify single overlay appears over Home/WhatsApp without duplicating alerts (`MessageDeduplicator` + `PhishlessOverlayService`).
 10. **Edge Cases & Settings Health (`Part 4`):**
     - Rotate portrait ↔ landscape, open split-screen, arrive while locked → unlock, kill from Recents, and check **Settings → Overlay & Background Health** (service `IDLE`, battery mode, DND policy).
 11. **Language, Large Text & TalkBack Accessibility:**
