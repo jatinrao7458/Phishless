@@ -31,7 +31,11 @@ class SmsReceiver : BroadcastReceiver() {
                 MessageCheckRunner.processSync(appContext, "SMS", sender, body)
             } catch (e: Exception) {
                 Log.w(TAG, "SMS check skipped (${e.javaClass.simpleName})")
-                ProtectionStatus.record("Skipped SMS check due to unexpected error.")
+                ProtectionStatus.record(
+                    summary = "Skipped SMS check due to unexpected error.",
+                    sourceLabel = "SMS",
+                    senderLabel = sender,
+                )
             } finally {
                 pendingResult.finish()
             }

@@ -2,8 +2,10 @@ package com.phishless.app
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -57,7 +60,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT,
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT,
+            ),
+        )
         handleIncomingIntent(intent)
 
         val sessionStore = SessionStore(applicationContext)
@@ -82,8 +94,9 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            PhishlessTheme {
+            PhishlessTheme(darkTheme = false) {
                 Surface(
+                    color = MaterialTheme.colorScheme.background,
                     modifier = Modifier
                         .fillMaxSize()
                         .systemBarsPadding(),
@@ -167,9 +180,7 @@ class MainActivity : ComponentActivity() {
                                 authRepository = authRepository,
                                 onSignedIn = { saved ->
                                     PushTokenSync.syncIfSupervisor(applicationContext, saved)
-                                    navController.navigate("landing") {
-                                        popUpTo(0) { inclusive = true }
-                                    }
+                                    navigateClearingBackStack(navController, "landing")
                                 },
                                 onNavigateCreateAccount = { navController.navigate("signup") },
                                 onNavigateForgotPassword = { navController.navigate("forgot_password") },
@@ -192,9 +203,7 @@ class MainActivity : ComponentActivity() {
                                 authRepository = authRepository,
                                 onSignedIn = { saved ->
                                     PushTokenSync.syncIfSupervisor(applicationContext, saved)
-                                    navController.navigate("landing") {
-                                        popUpTo(0) { inclusive = true }
-                                    }
+                                    navigateClearingBackStack(navController, "landing")
                                 },
                                 onNavigateSignIn = {
                                     navController.navigate("signin") {
@@ -214,23 +223,23 @@ class MainActivity : ComponentActivity() {
 
                         composable("landing") {
                             val active = currentSession
-                            if (active == null) {
-                                navController.navigate("signin") {
-                                    popUpTo(0) { inclusive = true }
+                            LaunchedEffect(active) {
+                                if (active == null) {
+                                    navigateToSignInIfNeeded(navController)
                                 }
-                            } else {
+                            }
+                            if (active != null) {
                                 AuthLandingScreen(
                                     session = active,
                                     onContinueHome = {
                                         navController.navigate("home") {
                                             popUpTo("landing") { inclusive = true }
+                                            launchSingleTop = true
                                         }
                                     },
                                     onSignOut = {
                                         authRepository.signOut(applicationContext, active)
-                                        navController.navigate("signin") {
-                                            popUpTo(0) { inclusive = true }
-                                        }
+                                        navigateClearingBackStack(navController, "signin")
                                     },
                                 )
                             }
@@ -244,23 +253,21 @@ class MainActivity : ComponentActivity() {
 
                         composable("home") {
                             val active = currentSession
-                            if (active == null) {
-                                navController.navigate("signin") {
-                                    popUpTo("home") { inclusive = true }
+                            LaunchedEffect(active) {
+                                if (active == null) {
+                                    navigateToSignInIfNeeded(navController)
                                 }
-                            } else {
+                            }
+                            if (active != null) {
                                 HomeScreen(
                                     session = active,
                                     backendUrl = sessionStore.getActiveBackendUrl(),
                                     onOpenEvents = { navController.navigate("events") },
                                     onOpenPairing = { navController.navigate("pairing") },
-                                    onOpenPermissions = { navController.navigate("permissions") },
                                     onOpenSettings = { navController.navigate("settings") },
                                     onSignOut = {
                                         authRepository.signOut(applicationContext, active)
-                                        navController.navigate("signin") {
-                                            popUpTo(0) { inclusive = true }
-                                        }
+                                        navigateClearingBackStack(navController, "signin")
                                     },
                                 )
                             }
@@ -268,11 +275,12 @@ class MainActivity : ComponentActivity() {
 
                         composable("events") {
                             val active = currentSession
-                            if (active == null) {
-                                navController.navigate("signin") {
-                                    popUpTo("events") { inclusive = true }
+                            LaunchedEffect(active) {
+                                if (active == null) {
+                                    navigateToSignInIfNeeded(navController)
                                 }
-                            } else {
+                            }
+                            if (active != null) {
                                 EventsListScreen(
                                     session = active,
                                     backendUrl = sessionStore.getActiveBackendUrl(),
@@ -284,11 +292,12 @@ class MainActivity : ComponentActivity() {
 
                         composable("pairing") {
                             val active = currentSession
-                            if (active == null) {
-                                navController.navigate("signin") {
-                                    popUpTo("pairing") { inclusive = true }
+                            LaunchedEffect(active) {
+                                if (active == null) {
+                                    navigateToSignInIfNeeded(navController)
                                 }
-                            } else {
+                            }
+                            if (active != null) {
                                 PairingScreen(
                                     session = active,
                                     backendUrl = sessionStore.getActiveBackendUrl(),
@@ -306,17 +315,18 @@ class MainActivity : ComponentActivity() {
 
                         composable("warning_result") {
                             val payload = warningPayload
-                            if (payload == null) {
-                                navController.popBackStack()
-                            } else {
+                            LaunchedEffect(payload) {
+                                if (payload == null) {
+                                    navController.popBackStack()
+                                }
+                            }
+                            if (payload != null) {
                                 WarningResultScreen(
                                     payload = payload,
                                     onDone = {
                                         pendingWarning.value = null
                                         val dest = if (currentSession != null) "home" else "signin"
-                                        navController.navigate(dest) {
-                                            popUpTo(0) { inclusive = true }
-                                        }
+                                        navigateClearingBackStack(navController, dest)
                                     },
                                 )
                             }
@@ -325,9 +335,12 @@ class MainActivity : ComponentActivity() {
                         composable("supervisor_event_detail") {
                             val active = currentSession
                             val payload = pushPayload
-                            if (active == null || payload == null) {
-                                navController.popBackStack()
-                            } else {
+                            LaunchedEffect(active, payload) {
+                                if (active == null || payload == null) {
+                                    navController.popBackStack()
+                                }
+                            }
+                            if (active != null && payload != null) {
                                 SupervisorEventDetailScreen(
                                     pushPayload = payload,
                                     session = active,
@@ -337,6 +350,7 @@ class MainActivity : ComponentActivity() {
                                         pendingSupervisorPush.value = null
                                         navController.navigate("home") {
                                             popUpTo("home") { inclusive = true }
+                                            launchSingleTop = true
                                         }
                                     },
                                 )
@@ -345,8 +359,10 @@ class MainActivity : ComponentActivity() {
 
                         composable("settings") {
                             SettingsScreen(
+                                session = currentSession,
                                 sessionStore = sessionStore,
                                 apiClient = apiClient,
+                                onOpenPermissions = { navController.navigate("permissions") },
                                 onBack = { navController.popBackStack() },
                             )
                         }
@@ -375,6 +391,20 @@ class MainActivity : ComponentActivity() {
         val push = PhishlessFirebaseMessagingService.extractPushPayload(intent)
         if (push != null) {
             pendingSupervisorPush.value = push
+        }
+    }
+
+    private fun navigateClearingBackStack(navController: NavHostController, route: String) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.id) { inclusive = false }
+            launchSingleTop = true
+        }
+    }
+
+    private fun navigateToSignInIfNeeded(navController: NavHostController) {
+        val currentRoute = navController.currentBackStackEntry?.destination?.route
+        if (currentRoute != "signin") {
+            navigateClearingBackStack(navController, "signin")
         }
     }
 }
